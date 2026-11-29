@@ -805,3 +805,29 @@ Antigravity sign-off and publication are pending.
   - Verified `play_dcss.bat` / `run_server.sh` launch and clean server initialization (HTTP 200 OK).
   - Development worktree `arcane-dock-dev` and all historical worktrees preserved.
   - **STOPPED**: Standing by for next user instruction; no new tasks or branches started.
+
+---
+
+## Complete Dark-Fantasy UI/UX Redesign (Three-Zone WebTiles Architecture)
+
+- **Integration Branch:** `feature/dark-fantasy-ui-redesign`
+- **Integration Worktree:** `C:\Users\Tempc\Desktop\dcss\redesign-integration-dev`
+- **Base Commit:** `13913af865` (`main`)
+- **Codex Commit (`feature/ui-redesign-arch`):** `b9916a4a4b`
+- **AGY Commit (`feature/ui-redesign-style`):** `5d1bdb9903`
+- **Integration Polishes:** `93000b0a6e`, `09b815fba4`
+- **Supervisor & GitHub Publisher:** Google Antigravity
+
+### Architecture & Design Changes
+- **Three-Zone Screen Layout**: Restructured `#normal` into a cohesive full-viewport flex layout separating center gameplay (`#dungeon_stage`), unified bottom deck (`#bottom_deck`: `#action_dock_row` + `#message_pane`), and right character/navigation rail (`#right_column`), retiring the legacy top-left `#action-panel` and duplicate sidebar `#tiles_tab_panel`.
+- **Canonical Design System (`style.css` + `webserver/static/style.css`)**: Consolidated four fragmented `:root` blocks into one unified `--ui-*` token hierarchy (plus `--er-*` aliases for modal compatibility) featuring deep charcoal/graphite surfaces, restrained antique gold reserved for interactive focal states, tabular numerals, muted emerald HP, desaturated sapphire MP, and crimson warnings.
+- **Hero HUD & Compact Minimap**: Removed inner gold borders around individual stat cards; prioritized defenses (`AC / EV / SH`) over (`STR / INT / DEX`); added accessible non-color HP severity text (`Injured` / `Critical`); shrunk minimap padding and added native `Expand (X)` map toggle in `.cartographer-header` plus `#sidebar_footer` quick utility triggers and docked `#chat`.
+- **Unified Action Bar & Arcane Dock**: Placed primary actions and `#arcane_hotbar` spells/talents inline on `#action_dock_row`; stacked `DIR`/`MORE` toggle badges cleanly; fixed sticky tooltips and widened `.elden-drawer` to 3 readable columns.
+- **Modal & Interaction Fixes**: Fixed Inventory header overlap (removed hardcoded 416px cap), enabled single-`Escape` closing via `data-hotkey="Escape"` on `#inv-close-btn`, and enabled `.menu_more` footer wrapping.
+
+### Final Verification
+- All 7 WebTiles JavaScript test suites passed (`arcane_dock_test.js` 6/6, `chronicle_minimap_test.js` 7/7, `examination_card_test.js` 22/22, `floating_events_test.js` 9/9, `hero_hud_test.js` 6/6, `keybind_system_test.js`, `ui_redesign_test.js` 5/5).
+- `.ai-team` Python unittest suite passed (22/22).
+- CSS brace syntax validation passed on both modified stylesheets.
+- Live Chromium gameplay QA verified across `1920x1080`, `1600x900`, `1366x768`, `1280x720`, and `900x720` with zero horizontal overflow, zero HUD panel overlaps, working targeting (`Magic Dart`), Inventory open + single-`Escape` close, Weapon inspection, `DIR`/`MORE` popovers, Tactical Chronicle expand/search, Minimap POI tooltip + `Expand`, and top target/examine cards.
+- Ready for user approval on GitHub Pull Request before merging into `main`.
