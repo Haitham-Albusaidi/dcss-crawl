@@ -2659,7 +2659,8 @@ body {
 #stats,
 #right_column #stats {
     position: static;
-    flex: 0 1 auto;
+    flex: 0 0 auto;
+    max-height: 62vh;
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
