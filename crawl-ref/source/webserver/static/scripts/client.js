@@ -1,7 +1,9 @@
-define(["exports", "jquery", "key_conversion", "chat", "comm",
+define(["exports", "jquery", "key_conversion", "chat", "comm", "main_menu",
         "contrib/jquery.cookie", "contrib/jquery.tablesorter",
         "contrib/jquery.waitforimages", "contrib/inflate"],
-function (exports, $, key_conversion, chat, comm) {
+function (exports, $, key_conversion, chat, comm, createLauncher) {
+
+    var launcher = createLauncher($, window, logout);
 
     // Need to keep this global for backwards compatibility :(
     window.current_layer = "crt";
@@ -317,7 +319,9 @@ function (exports, $, key_conversion, chat, comm) {
 
         if (!in_game())
         {
-            if (e.which == 27)
+            if (current_layer === "lobby")
+                launcher.handleKeydown(e);
+            if (e.which == 27 && !e.isDefaultPrevented())
             {
                 e.preventDefault();
                 hide_dialog();
@@ -503,6 +507,7 @@ function (exports, $, key_conversion, chat, comm) {
         $("#reg_link").show();
         $("#forgot_link").show();
         current_user = null;
+        launcher.setSignedIn(false);
         admin_user = false;
     }
 
@@ -510,8 +515,9 @@ function (exports, $, key_conversion, chat, comm) {
     {
         var username = data.username;
         hide_prompt();
-        $("#login_message").html("Logged in as " + username);
+        $("#login_message").text("Logged in as " + username);
         current_user = username;
+        launcher.setSignedIn(true);
         admin_user = data.admin;
         hide_dialog();
         $("#login_form").hide();
@@ -567,6 +573,7 @@ function (exports, $, key_conversion, chat, comm) {
             set_login_cookie(null);
         }
         current_user = null;
+        launcher.setSignedIn(false);
         admin_user = false;
         $("#login_form").show();
         $("#reg_link").show();
@@ -574,6 +581,7 @@ function (exports, $, key_conversion, chat, comm) {
         $('#chem_link').hide();
         $('#chpw_link').hide();
         $("#logout_link").hide();
+        $("#login_message").empty();
         $("#account_restricted").hide();
         $("#play_now").html("");
 
@@ -1431,8 +1439,9 @@ function (exports, $, key_conversion, chat, comm) {
 
     function set_game_links(data)
     {
-        $("#play_now").html(data.content);
+        launcher.setGameLinks(data);
         $("#play_now .edit_rc_link").click(function (ev) {
+            ev.preventDefault();
             // $(this).data("game_id") will return a number for values like
             // "0.24", so explicitly coerce to string.
             var id = $(this).data("game_id").toString();
@@ -1456,6 +1465,7 @@ function (exports, $, key_conversion, chat, comm) {
         {
             $(document).off();
             bind_document_events();
+        launcher.bind();
             for (var i in loaded_modules)
                 requirejs.undef(loaded_modules[i]);
             loaded_modules = [];

@@ -296,6 +296,7 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
         self.game_id = None
         self.received_pong = None
         self.save_info = dict()
+        self.save_details = {}
 
         tornado.ioloop.IOLoop.current()
 
@@ -499,7 +500,9 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
             for g in self.save_info:
                 if self.save_info[g] == cache_check:
                     self.save_info[g] = None
+                    self.save_details.pop(g, None)
         self.save_info[slot] = None
+        self.save_details.pop(slot, None)
 
     def update_save_info(self, binary_key, data):
         try:
@@ -512,11 +515,13 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
             # should this case warn? It probably means a misconfiguration.
             for g in config.binaries_to_games[binary_key]:
                 self.save_info[g] = ""
-                return
+                self.save_details.pop(g, None)
+            return
 
         # data is now a dict of game mode to game descriptions. If game modes
         # share a save slot, then they will map to the same game.
         for g in config.binaries_to_games[binary_key]:
+            self.save_details.pop(g, None)
             if (not config.game_modes[g] in data
                         or not config.games[g].get("show_save_info", False)):
                 self.save_info[g] = ""
@@ -529,6 +534,7 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
                 # save in the slot matches the game type we are
                 # checking.
                 self.save_info[g] = "[%s]" % save_dict["short_desc"]
+                self.save_details[g] = save_dict
             else:
                 # There is a save, but it has a different game type.
                 # This happens if multiple game types share a slot.
@@ -540,7 +546,8 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
     # call on which we don't want to block.
     # this code would be much simpler if refactored using async
     def collect_save_info(self, final_callback):
-        if not self.username:
+        username = self.username
+        if not username:
             return
 
         # Tally up the calls we need in order to check relevant save info.
@@ -564,7 +571,7 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
                 continue
             # doesn't matter which element of games we use
             call = config.games[games[0]].get_call_base()
-            call += ["-save-json", self.username]
+            call += ["-save-json", username]
             check_calls.append([b, call])
 
         # next we need to turn the list of calls into a sequence of non-blocking
@@ -576,6 +583,8 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
             # b. passes the output to update_save_info, and
             # c. calls next_callback
             def do_update(data, returncode):
+                if self.username != username:
+                    return
                 if returncode != 0:
                     # Binary doesn't support save info, print a warning so that
                     # the admin can see there is a misconfiguration
@@ -612,13 +621,13 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
                                                     username = self.username))
         self.queue_message("html", id = "banner", content = banner_html)
 
-        if not self.username:
-            return
+        username = self.username
+
         def disable_check(s):
             return s == "[slot full]"
         def send_game_links():
             global sockets
-            if not self in sockets:
+            if self not in sockets or self.username != username:
                 return # socket closed by the time this info was collected
             self.queue_message("html", id = "banner", content = banner_html)
             # TODO: dynamically send this info as it comes in, rather than
@@ -629,19 +638,28 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
                 # the order
                 games = collections.OrderedDict()
                 for g in config.games:
-                    if self.game_id_allowed(g):
-                        games[g] = config.games[g].templated_dict(self.username)
+                    if not username or self.game_id_allowed(g):
+                        games[g] = dict(name=config.games[g].templated("name", username))
+                save_info = self.save_info if username else {}
                 play_html = to_unicode(self.render_string("game_links.html",
                                                   games = games,
-                                                  save_info = self.save_info,
-                                                  disabled = disable_check))
-                self.send_message("set_game_links", content = play_html)
+                                                  save_info = save_info,
+                                                  disabled = disable_check,
+                                                  signed_in = bool(username)))
+                self.send_message("set_game_links", content=play_html,
+                                  games=[dict(id=g, name=games[g]["name"],
+                                              available=not disable_check(save_info.get(g)),
+                                              save_status=save_info.get(g))
+                                         for g in games],
+                                  save_details={g: self.save_details[g] for g in games
+                                                if username and g in self.save_details})
             except:
                 self.logger.warning("Error on send_game_links callback",
                                                                 exc_info=True)
-        # if no game links at all have been sent, immediately render the
-        # empty version. This is so that if the server takes a while on
-        # initial connect, the player sees something immediately.
+        if not username:
+            send_game_links()
+            return
+        # Render an initial menu while the asynchronous save query runs.
         if len(self.save_info) == 0:
             for g in config.games:
                 self.save_info[g] = None
@@ -899,6 +917,9 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
             self.process.stop()
 
     def do_login(self, username):
+        if self.username != username:
+            self.save_info.clear()
+            self.save_details.clear()
         self.username = username
         self.user_flags = None
         if not self.update_db_info():
@@ -1255,8 +1276,8 @@ class CrawlWebSocket(tornado.websocket.WebSocketHandler):
                                     self.username, fail_reason)
             self.username = self.user_email = self.user_flags = self.user_id = None
             self.send_message("go_lobby")
-            self.send_lobby_html()
             self.send_message("logout", reason=fail_reason)
+            self.send_lobby_html()
             return
 
         if self.watched_game:
