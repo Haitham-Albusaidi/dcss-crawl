@@ -193,6 +193,7 @@ body {
 .launcher-crest {
     width: 48px;
     height: 48px;
+    aspect-ratio: 1 / 1;
     flex: 0 0 48px;
     box-sizing: border-box;
     padding: 7px;
@@ -528,7 +529,7 @@ body {
 #launcher_actions,
 #launcher_actions.launcher-actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
     gap: 10px;
 }
 
