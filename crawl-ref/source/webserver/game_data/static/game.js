@@ -7,7 +7,6 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
     "use strict";
 
     var layout_parameters = null, ui_state, input_mode;
-    var stat_width = 42;
     var msg_height;
     var show_diameter = 17;
 
@@ -68,6 +67,7 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
     function init()
     {
         layout_parameters = null;
+        $("#normal").removeClass("ui-normal-active");
         ui_state = -1;
         options.clear();
         setup_keycodes();
@@ -88,6 +88,42 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
         return false;
     }
 
+    function measure_stage(window_width, window_height)
+    {
+        var rail = $("#right_column");
+        var left = $("#left_column").css("width", "");
+        var left_bounds = left[0].getBoundingClientRect();
+        var left_edge = left_bounds.left;
+        var shell = getComputedStyle($("#normal")[0]);
+        var right_edge = rail.is(":visible")
+            ? rail[0].getBoundingClientRect().left - (parseFloat(shell.columnGap) || 0)
+            : window_width;
+        var width = Math.max(show_diameter, Math.floor(right_edge - left_edge));
+        left.width(width);
+
+        var stage_top = $("#dungeon_stage")[0].getBoundingClientRect().top;
+        var bottom = window_height;
+        var chat = $("#chat:visible")[0];
+        if (chat)
+        {
+            var bounds = chat.getBoundingClientRect();
+            if (bounds.left < left_edge + width && bounds.right > left_edge
+                && bounds.bottom > stage_top)
+                bottom = Math.min(bottom, bounds.top);
+        }
+        left.css("height", bottom < window_height ? Math.max(0, bottom - left_bounds.top) : "");
+        var gap = parseFloat(getComputedStyle(left[0]).rowGap) || 0;
+        return {width: width, height: bottom - stage_top - gap};
+    }
+
+    function show_normal_layer()
+    {
+        var normal = $("#normal").addClass("ui-normal-active");
+        client.set_layer("normal");
+        if (normal.is(":visible"))
+            normal.css("display", "");
+    }
+
     function layout(params, force)
     {
         var window_width = params.window_width = $(window).width();
@@ -102,62 +138,31 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
         var state = ui_state;
         set_ui_state(enums.ui.NORMAL);
 
-        // Determine width of stats area cleanly without layout drift
-        var $probe = $('<div style="display:inline-block; position:absolute; visibility:hidden; font-family:var(--er-font-mono, monospace); font-size:13px; font-weight:600; white-space:pre; padding:0; margin:0; border:0;">' + '&nbsp;'.repeat(enums.stat_width || 42) + '</div>').appendTo('body');
-        var measured_char_width = $probe.outerWidth();
-        $probe.remove();
-
-        var max_stat_ratio = window_width > 1200 ? 0.32 : 0.36;
-        var max_stat_px = Math.round(window_width * max_stat_ratio);
-        var stat_width_px = Math.max(300, Math.min(max_stat_px, measured_char_width + 32));
-
-        if (window_width < 640)
-            stat_width_px = Math.min(stat_width_px, Math.floor(window_width * 0.42));
-
-        $("#right_column").width(stat_width_px);
-        var left_edge = $("#left_column")[0].getBoundingClientRect().left;
-        var side_edge = $("#right_column")[0].getBoundingClientRect().left;
-        var remaining_width = Math.max(17, Math.floor(side_edge - left_edge - 8));
-        $("#left_column").width(remaining_width);
-        $("#action_dock_row").show();
-
+        var rail_width = window_width < 768
+            ? Math.min(288, Math.floor(window_width * 0.42))
+            : Math.round(Math.max(288, Math.min(window_width * 0.21, 336)));
+        var rail = $("#right_column").css("width", rail_width);
+        var stage = measure_stage(window_width, window_height);
+        var deck = $("#bottom_deck");
+        var log = $("#messages_container");
         var line_height = parseFloat(getComputedStyle($("#messages")[0]).lineHeight);
-        var dock_height = $("#action_dock_row").outerHeight();
-        var pane_padding = $("#message_pane").outerHeight() - $("#message_pane").height();
-        var available = window_height - dock_height - pane_padding
-            - $("#chronicle_controls").outerHeight() - line_height;
-        var expanded = messages.is_expanded();
-        // Reserve the chat footprint when it crosses the dock and Chronicle.
-        var chat_bar = $("#chat:visible");
-        var dock_visible = !$("#arcane_hotbar").prop("hidden");
-        if (chat_bar.length && (expanded || dock_visible)
-            && chat_bar[0].getBoundingClientRect().left < left_edge + remaining_width)
-        {
-            available -= parseFloat(chat_bar.css("bottom")) + chat_bar.outerHeight();
-            if (!dock_visible)
-                available += $("#chat_body:visible").outerHeight() || 0;
-        }
-        var log_height = expanded
+        // Measure the whole deck, including wrapping, gaps and Chronicle padding.
+        var deck_chrome = deck.outerHeight() - log.height();
+        var available = stage.height - deck_chrome;
+        var log_height = messages.is_expanded()
             ? Math.min(line_height * 22, available * 0.55)
-            : line_height * msg_height;
-        log_height = Math.max(line_height, Math.min(log_height, available - 17));
-        var remaining_height = Math.max(17, available - log_height);
-
-        layout_parameters.remaining_width = remaining_width;
-        layout_parameters.remaining_height = remaining_height;
-
-        // Position controls
-        client.set_layer("normal");
+            : line_height * Math.min(4, msg_height);
+        log_height = Math.max(line_height, Math.min(log_height, available - show_diameter));
         messages.fit_height(log_height, message_scroll);
-        dungeon_renderer.fit_to(remaining_width, remaining_height,
-                                show_diameter);
 
-        minimap.fit_to(Math.max(1, stat_width_px - 12), window_height);
-
-        $("#mobile_input input").width(remaining_width-12); // 2*padding+2*border
+        var remaining_height = Math.max(show_diameter, Math.floor(stage.height - deck.outerHeight()));
+        dungeon_renderer.fit_to(stage.width, remaining_height, show_diameter);
+        minimap.fit_to(Math.max(1, rail.innerWidth()), window_height);
+        $("#mobile_input input").width(stage.width - 12); // 2*padding+2*border
 
         // Go back to the old layer
-        set_ui_state(state);
+        if (state !== -1 && state !== undefined)
+            set_ui_state(state);
 
         // Update the view
         display.invalidate(true);
@@ -213,34 +218,19 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
     {
         // Toggles the dungeon view for X map mode
         if (layout_parameters == null) return;
-        if (full)
-        {
-            var width = layout_parameters.remaining_width;
-            var height = layout_parameters.remaining_height;
-
-            if (options.get("tile_level_map_hide_sidebar") === true) {
-                width = layout_parameters.window_width - 5;
-                $("#right_column").hide();
-            }
-            if (options.get("tile_level_map_hide_messages") === true) {
-                height = layout_parameters.window_height - 5;
-                messages.hide();
-            }
-            $(".action-panel").hide();
-            $("#action_dock_row").hide();
-
-            dungeon_renderer.fit_to(width, height, show_diameter);
-        }
-        else
-        {
-            dungeon_renderer.fit_to(layout_parameters.remaining_width,
-                                    layout_parameters.remaining_height,
-                                    show_diameter);
-            $("#right_column").show();
-            $(".action-panel").show();
-            $("#action_dock_row").show();
+        var hide_sidebar = full && options.get("tile_level_map_hide_sidebar") === true;
+        var hide_messages = full && options.get("tile_level_map_hide_messages") === true;
+        $("#right_column").toggle(!hide_sidebar);
+        $(".action-panel, #action_dock_row").toggle(!full);
+        if (hide_messages)
+            messages.hide();
+        $("#message_pane").toggle(!hide_messages);
+        if (!hide_messages)
             messages.show();
-        }
+
+        var stage = measure_stage(layout_parameters.window_width, layout_parameters.window_height);
+        var height = Math.max(show_diameter, Math.floor(stage.height - $("#bottom_deck").outerHeight()));
+        dungeon_renderer.fit_to(stage.width, height, show_diameter);
         minimap.stop_minimap_farview();
         minimap.update_overlay();
         display.invalidate(true);
@@ -257,16 +247,21 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
         switch (ui_state)
         {
         case enums.ui.NORMAL:
-            client.set_layer("normal");
+            show_normal_layer();
             if (old_state == enums.ui.VIEW_MAP)
                 toggle_full_window_dungeon_view(false);
             break;
 
         case enums.ui.CRT:
+            if (old_state === enums.ui.VIEW_MAP)
+                toggle_full_window_dungeon_view(false);
+            $("#normal").removeClass("ui-normal-active");
             client.set_layer("crt");
             break;
 
         case enums.ui.VIEW_MAP:
+            if (old_state !== enums.ui.NORMAL)
+                show_normal_layer();
             toggle_full_window_dungeon_view(true);
             break;
         }
@@ -505,9 +500,21 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
         $(document).on("chronicle_layout.game arcane_dock_layout.game", relayout);
         var chat = $("#chat")[0];
         if (chat && typeof ResizeObserver !== "undefined") {
+            var chat_overlap_top;
             new ResizeObserver(function () {
-                if (!$("#arcane_hotbar").prop("hidden"))
-                    relayout();
+                window.requestAnimationFrame(function () {
+                    if (!layout_parameters)
+                        return;
+                    var left = $("#left_column")[0].getBoundingClientRect();
+                    var bounds = chat.getBoundingClientRect();
+                    var overlap = bounds.height > 0 && bounds.left < left.right
+                        && bounds.right > left.left ? bounds.top : null;
+                    if (chat_overlap_top !== overlap)
+                    {
+                        chat_overlap_top = overlap;
+                        relayout();
+                    }
+                });
             }).observe(chat);
         }
         var resize_timer = null;
@@ -541,6 +548,8 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
         return input_mode === enums.mouse_mode.COMMAND && ui_state === enums.ui.NORMAL
             && !$(".menu:visible, .ui-popup:visible, #more:visible, #empty_grimoire:visible").length;
     };
+    minimap.can_expand = arcane_dock.can_use;
+    modern_ui.can_use = arcane_dock.can_use;
     minimap.can_travel = function () {
         return input_mode === enums.mouse_mode.COMMAND && ui_state === enums.ui.NORMAL;
     };

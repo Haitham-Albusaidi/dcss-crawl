@@ -602,13 +602,6 @@ function ($, comm, client, cr, player, gui, main, icons, util, enums, keybinds) 
             defaultInstance.update();
     }
 
-    // Auto-initialize when game initializes
-    $(document).on("game_init", function () {
-        setTimeout(function () {
-            init("#tiles_tab_panel");
-        }, 300);
-    });
-
     return {
         init: init,
         create_panel: create_panel,
