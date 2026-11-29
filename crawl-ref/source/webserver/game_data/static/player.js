@@ -227,13 +227,13 @@ function ($, comm, client, enums, map_knowledge, messages, options, util, keybin
 
     function update_doom()
     {
-        if (player.doom == 0 && options.get("always_show_doom_contam") === false)
+        if (!player.doom)
         {
-            $("#stats_doom_ui").hide();
+            $("#stats_doom_ui").prop("hidden", true);
             return;
         }
         else
-            $("#stats_doom_ui").show();
+            $("#stats_doom_ui").prop("hidden", false);
 
         var val = player["doom"];
         var elem = $("<span>");
@@ -257,13 +257,13 @@ function ($, comm, client, enums, map_knowledge, messages, options, util, keybin
 
     function update_contam()
     {
-        if (player.contam == 0 && options.get("always_show_doom_contam") === false)
+        if (!player.contam)
         {
-            $("#stats_contam_ui").hide();
+            $("#stats_contam_ui").prop("hidden", true);
             return;
         }
         else
-            $("#stats_contam_ui").show();
+            $("#stats_contam_ui").prop("hidden", false);
 
         var val = player.contam;
         var elem = $("<span>");
@@ -328,6 +328,9 @@ function ($, comm, client, enums, map_knowledge, messages, options, util, keybin
             if (name === "hp")
             {
                 $("#stats_hpline").attr("data-health", gauge.state);
+                var severity = gauge.state === "critical" ? "Critical"
+                    : gauge.state === "injured" ? "Injured" : "";
+                $("#hero_health_state").text(severity).prop("hidden", !severity);
                 $("#stats_hp_bar_poison").css({left: gauge.width + "%", width: gauge.poison + "%"});
                 $("#hero_poison_preview").prop("hidden", gauge.projected === null)
                     .text(gauge.projected === null ? "" : gauge.projected + " HP after poison");

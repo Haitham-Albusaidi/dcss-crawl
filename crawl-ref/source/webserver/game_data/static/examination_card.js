@@ -42,6 +42,7 @@ function ($, comm, map_knowledge, cr, util) {
     {
         if (current && current.detailed)
         {
+            // The popup is fixed to the viewport. Include the stage and HUD offsets.
             const bottom = card[0].getBoundingClientRect().bottom;
             $("#game")[0].style.setProperty("--er-examine-popup-top",
                                             Math.ceil(bottom + 6) + "px");

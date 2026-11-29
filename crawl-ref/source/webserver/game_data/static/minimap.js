@@ -134,8 +134,8 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
         var canvas = $("#minimap")[0];
         if (!canvas) return;
 
-        // Fit the whole floor into the sidebar while leaving room for inventory.
-        var height = Math.min(210, viewport_height * 0.28);
+        // Fit the whole floor in the compact cartographer panel.
+        var height = Math.min(165, Math.max(96, Math.round(viewport_height * 0.21)));
         cell_w = cell_h = Math.max(1, Math.floor(Math.min(width / gxm, height / gym)));
         if (options.get("tile_map_pixels") > 0)
             cell_w = cell_h = Math.min(cell_w, options.get("tile_map_pixels"));
@@ -330,6 +330,17 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
         cell_x = cell_y = display_x = display_y = 0;
         clear();
 
+        $("#minimap_expand_btn").off(".minimap")
+            .on("keydown.minimap keypress.minimap", function (event) {
+                if (event.which === 9 || event.which === 13 || event.which === 32)
+                    event.stopPropagation();
+            })
+            .on("click.minimap", function () {
+                this.blur();
+                if (!client.is_watching() && minimap.can_expand())
+                    comm.send_message("key", {keycode: 88});
+            });
+
         $("#minimap_surface").off(".minimap")
             .on("mousedown.minimap mousemove.minimap", minimap_farview)
             .on("mouseup.minimap mouseleave.minimap", stop_minimap_farview)
@@ -337,6 +348,7 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
     });
 
     var minimap = {
+        can_expand: function () { return false; },
         extract_landmark: extract_landmark,
         travel_request: travel_request,
         init_options: init_options,
