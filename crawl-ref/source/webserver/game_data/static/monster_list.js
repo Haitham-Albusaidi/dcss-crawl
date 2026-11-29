@@ -1,13 +1,15 @@
 define(["jquery", "comm", "./map_knowledge", "./cell_renderer", "./dungeon_renderer",
-        "./options", "./util", "./player", "./tileinfo-main"],
-function ($, comm, map_knowledge, cr, dungeon_renderer, options, util, player, main) {
+        "./options", "./util", "./player", "./tileinfo-main", "./enums"],
+function ($, comm, map_knowledge, cr, dungeon_renderer, options, util, player, main, enums) {
     "use strict";
 
     var monsters, $list, monster_groups, max_rows;
+    var tactical_cells = new Map();
 
     function init()
     {
         monsters = {};
+        tactical_cells.clear();
         $list = $("#monster_list");
         monster_groups = [];
         max_rows = 5;
@@ -17,6 +19,12 @@ function ($, comm, map_knowledge, cr, dungeon_renderer, options, util, player, m
     function update_loc(loc)
     {
         var map_cell = map_knowledge.get(loc.x, loc.y);
+        var key = util.make_key(loc.x, loc.y);
+        if ((map_cell.mon || map_cell.floor_item) && map_knowledge.visible(map_cell))
+            tactical_cells.set(key, map_cell);
+        else
+            tactical_cells.delete(key);
+
         var mon = map_cell.mon;
         if (mon && map_knowledge.visible(map_cell))
             monsters[[loc.x,loc.y]] = { mon: mon, loc: loc };
@@ -125,6 +133,102 @@ function ($, comm, map_knowledge, cr, dungeon_renderer, options, util, player, m
         "nasty",
         "invisible"
     ];
+
+    function tactical_entries(cells, position)
+    {
+        var threats = [], items = [];
+        for (var cell of cells)
+        {
+            if (!map_knowledge.visible(cell))
+                continue;
+            var distance = Math.max(Math.abs(cell.x - position.x), Math.abs(cell.y - position.y));
+            var fg = enums.prepare_fg_flags(cell.t.fg || 0);
+            if (cell.mon && cell.mon.att === 0 && fg.value && !fg.INVIS
+                && fg.value !== main.UNSEEN_INVISIBLE && !cell.t.bg.REMEMBERED_INVIS)
+            {
+                var threat = mthreat_classes.find(tier => fg[tier.toUpperCase()])
+                    || (fg.UNUSUAL ? "unusual" : "hostile");
+                var wound = fg.MDAM_ADEAD ? "Almost dead"
+                    : fg.MDAM_SEV ? "Severely wounded"
+                    : fg.MDAM_HEAVY ? "Heavily wounded"
+                    : fg.MDAM_MOD ? "Moderately wounded"
+                    : fg.MDAM_LIGHT ? "Lightly wounded" : "Uninjured";
+                threats.push({kind: "threat", name: cell.mon.name, distance: distance,
+                              meta: threat + " \u00b7 " + wound, tile: fg.value, cell: cell.t});
+            }
+            if (cell.floor_item)
+            {
+                var item = cell.floor_item;
+                items.push({kind: "item", name: item.name, distance: distance,
+                            meta: "\u00d7" + item.quantity, tiles: item.tiles});
+            }
+        }
+        var entries = threats.length ? threats : items;
+        return entries.sort((a, b) => a.distance - b.distance || a.name.localeCompare(b.name));
+    }
+
+    function layout_tactical_panel()
+    {
+        var panel = $("#tactical_panel")[0];
+        var rail = $("#right_column")[0];
+        var block = $("#minimap_block")[0];
+        var footer = $("#sidebar_footer")[0];
+        if (!panel || !rail || !block || !footer)
+            return;
+        panel.hidden = !panel.dataset.mode;
+        if (panel.hidden)
+            return;
+
+        var blockRect = block.getBoundingClientRect();
+        var footerRect = footer.getBoundingClientRect();
+        var railRect = rail.getBoundingClientRect();
+        var padding = parseFloat(getComputedStyle(rail).paddingBottom) || 0;
+        panel.hidden = !tactical_fits(blockRect.height, footerRect.bottom + rail.scrollTop,
+                                      Math.min(railRect.bottom, window.innerHeight) - padding);
+    }
+
+    function tactical_fits(mapHeight, footerBottom, limit)
+    {
+        return mapHeight >= 140 && footerBottom <= limit + 1;
+    }
+
+    function update_tactical_panel()
+    {
+        var panel = $("#tactical_panel");
+        if (!panel.length)
+            return;
+        var entries = map_knowledge.player_on_level()
+            ? tactical_entries(tactical_cells.values(), player.pos) : [];
+        var list = $("#tactical_panel_list").empty();
+        var first = entries[0];
+        var mode = first ? (first.kind === "threat" ? "threats" : "items") : "";
+        panel.attr("data-mode", mode);
+        $("#tactical_panel_title").text(mode === "threats" ? "Nearby Threats" : "Nearby Items");
+        $("#tactical_panel_count").text(entries.length || "");
+        var renderer = new cr.DungeonCellRenderer();
+        renderer.set_cell_size(24, 24);
+        for (var entry of entries)
+        {
+            var sprite = $("<canvas class='ui-tactical-sprite' width='24' height='24' aria-hidden='true'>");
+            var copy = $("<span class='ui-tactical-main'>").append(
+                $("<span class='ui-tactical-name'>").text(entry.name),
+                $("<span class='ui-tactical-meta'>").text(entry.meta));
+            list.append($("<li class='ui-tactical-row'>").attr("data-kind", entry.kind).append(
+                sprite, copy, $("<span class='ui-tactical-dist'>").text(entry.distance + "t")));
+            util.init_canvas(sprite[0], 24, 24);
+            renderer.init(sprite[0]);
+            if (entry.kind === "item")
+            {
+                for (var tile of entry.tiles)
+                    renderer.draw_main(tile, 0, 0);
+            }
+            else if (entry.tile < main.MAIN_MAX)
+                renderer.draw_main(entry.tile, 0, 0);
+            else
+                renderer.draw_dolls(entry.cell, entry.tile, 0, 0);
+        }
+        layout_tactical_panel();
+    }
 
     var topRenderer = null;
 
@@ -371,6 +475,7 @@ function ($, comm, map_knowledge, cr, dungeon_renderer, options, util, player, m
 
     function update(show_inv)
     {
+        update_tactical_panel();
         var grouped_monsters = group_monsters();
         update_top_target_card(grouped_monsters, show_inv);
 
@@ -599,6 +704,9 @@ function ($, comm, map_knowledge, cr, dungeon_renderer, options, util, player, m
         $list.empty();
         monster_groups = [];
         monsters = {};
+        tactical_cells.clear();
+        $("#tactical_panel").attr("data-mode", "").prop("hidden", true);
+        $("#tactical_panel_list").empty();
         $("#top_target_card").prop("hidden", true);
         $("#monster_roster").prop({hidden: true, open: false});
     }
@@ -622,6 +730,9 @@ function ($, comm, map_knowledge, cr, dungeon_renderer, options, util, player, m
     });
 
     return {
+        tactical_entries: tactical_entries,
+        tactical_fits: tactical_fits,
+        layout_tactical_panel: layout_tactical_panel,
         update_loc: update_loc,
         update: update,
         set_max_rows: set_max_rows,

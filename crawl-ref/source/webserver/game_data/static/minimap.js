@@ -12,6 +12,7 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
     var cell_x = 0, cell_y = 0;
     var display_x = 0, display_y = 0;
     var enabled = true;
+    var geometry, resize_observer;
     var markers = new Map();
     var glyphs = "<>_$+";
 
@@ -33,8 +34,12 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
     function position_marker(marker)
     {
         var point = marker.point;
-        marker.button.style.left = display_x + (point.x - cell_x + 0.5) * cell_w + "px";
-        marker.button.style.top = display_y + (point.y - cell_y + 0.5) * cell_h + "px";
+        if (!geometry)
+            return;
+        marker.button.style.left = geometry.left
+            + (display_x + (point.x - cell_x + 0.5) * cell_w) * geometry.scale + "px";
+        marker.button.style.top = geometry.top
+            + (display_y + (point.y - cell_y + 0.5) * cell_h) * geometry.scale + "px";
     }
 
     function hide_landmark_tooltip()
@@ -101,6 +106,7 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
             marker.button.dataset.glyph = point.glyph;
             marker.button.setAttribute("aria-label", point.label);
         }
+        marker.point = point;
         position_marker(marker);
     }
 
@@ -113,6 +119,7 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
     function update_overlay()
     {
         // Update the minimap overlay
+        if (!overlay_ctx) return;
         var view = dungeon_renderer.view;
         overlay_ctx.clearRect(0, 0, overlay.width, overlay.height);
         overlay_ctx.strokeStyle =
@@ -123,37 +130,76 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
                                dungeon_renderer.rows * cell_h - 1);
     }
 
-    function fit_to(width, viewport_height)
+    function fit_geometry(width, height, cols, rows, limit)
     {
-        var gxm = enums.gxm;
-        var gym = enums.gym;
-        var display = $("#minimap").css("display");
-        $("#minimap, #minimap_overlay").show();
+        var fit = Math.min(width / cols, height / rows);
+        var cell = Math.max(1, Math.floor(fit));
+        if (limit > 0)
+            cell = Math.min(cell, limit);
+        var scale = Math.min(1, fit);
+        return {
+            cell: cell, scale: scale,
+            width: cols * cell * scale, height: rows * cell * scale,
+            left: Math.floor((width - cols * cell * scale) / 2),
+            top: Math.floor((height - rows * cell * scale) / 2)
+        };
+    }
 
-        var surface = $("#minimap_surface");
+    function map_point(clientX, clientY, rect, width, height, x, y, cell, dx, dy)
+    {
+        return {
+            x: x + Math.floor(((clientX - rect.left) * width / rect.width - dx) / cell),
+            y: y + Math.floor(((clientY - rect.top) * height / rect.height - dy) / cell)
+        };
+    }
+
+    function fit_to(fallback_width)
+    {
+        var surface = $("#minimap_surface")[0];
         var canvas = $("#minimap")[0];
-        if (!canvas) return;
+        if (!surface || !canvas)
+            return;
 
-        // Fit the whole floor in the compact cartographer panel.
-        var height = Math.min(165, Math.max(96, Math.round(viewport_height * 0.21)));
-        cell_w = cell_h = Math.max(1, Math.floor(Math.min(width / gxm, height / gym)));
-        if (options.get("tile_map_pixels") > 0)
-            cell_w = cell_h = Math.min(cell_w, options.get("tile_map_pixels"));
-        canvas.width = gxm * cell_w;
-        canvas.height = gym * cell_h;
-        surface.width(canvas.width).height(canvas.height);
-        ctx = canvas.getContext("2d");
+        // Standalone clients with the older stylesheet need an intrinsic surface size.
+        if (fallback_width && !parseFloat(getComputedStyle(surface).flexGrow))
+        {
+            surface.style.width = Math.max(1, fallback_width - 26) + "px";
+            surface.style.height = "110px";
+        }
+        if (!surface.clientWidth || !surface.clientHeight)
+            return;
 
+        geometry = fit_geometry(surface.clientWidth, surface.clientHeight,
+                                enums.gxm, enums.gym, options.get("tile_map_pixels"));
         overlay = $("#minimap_overlay")[0];
-        overlay.width = canvas.width;
-        overlay.height = canvas.height;
+        $("#minimap, #minimap_overlay").css({
+            left: geometry.left, top: geometry.top, right: "auto", bottom: "auto",
+            width: geometry.width, height: geometry.height
+        });
+
+        if (ctx && cell_w === geometry.cell
+            && canvas.width === enums.gxm * cell_w && canvas.height === enums.gym * cell_h)
+        {
+            markers.forEach(position_marker);
+            hide_landmark_tooltip();
+            return;
+        }
+
+        cell_w = cell_h = geometry.cell;
+        canvas.width = overlay.width = enums.gxm * cell_w;
+        canvas.height = overlay.height = enums.gym * cell_h;
+        ctx = canvas.getContext("2d");
         overlay_ctx = overlay.getContext("2d");
 
         clear_canvas();
-        if (map_knowledge.bounds())
+        var bounds = map_knowledge.bounds();
+        if (bounds)
+        {
             center();
-
-        $("#minimap, #minimap_overlay").css("display", display);
+            for (var y = bounds.top; y <= bounds.bottom; y++)
+                for (var x = bounds.left; x <= bounds.right; x++)
+                    update(x, y);
+        }
     }
 
     function clear_canvas()
@@ -175,7 +221,7 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
 
     function center()
     {
-        if (!enabled) return;
+        if (!enabled || !ctx) return;
 
         stop_minimap_farview();
 
@@ -217,7 +263,7 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
 
     function set(cx, cy, colour)
     {
-        if (!enabled || colour === undefined) return;
+        if (!enabled || !ctx || colour === undefined) return;
 
         var x = cx - cell_x;
         var y = cy - cell_y;
@@ -296,12 +342,44 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
         }
     }
 
+    function event_cell(event)
+    {
+        if (!overlay)
+            return null;
+        var rect = overlay.getBoundingClientRect();
+        if (!rect.width || !rect.height)
+            return null;
+        return map_point(event.clientX, event.clientY, rect, overlay.width, overlay.height,
+                         cell_x, cell_y, cell_w, display_x, display_y);
+    }
+
+    function click_to_travel(event)
+    {
+        if (client.is_watching() || !options.get("tile_web_mouse_control")
+            || !minimap.can_travel() || !map_knowledge.player_on_level())
+            return;
+        var point = event_cell(event);
+        var bounds = map_knowledge.bounds();
+        if (!point || !bounds || point.x < bounds.left || point.x > bounds.right
+            || point.y < bounds.top || point.y > bounds.bottom
+            || (point.x === player.pos.x && point.y === player.pos.y))
+            return;
+
+        var cell = map_knowledge.get(point.x, point.y);
+        var landmark = travel_request(cell);
+        if (landmark)
+            comm.send_message("click_cell", landmark);
+        else if (cell.mf && cell.mf !== enums.MF_UNSEEN)
+            comm.send_message("click_cell", {x: point.x, y: point.y, button: 1});
+    }
+
     var farview_old_vc;
     function minimap_farview(ev)
     {
-        if (ev.which == 3 || farview_old_vc)
+        if (overlay && (ev.which == 3 || farview_old_vc))
         {
-            var offset = $(overlay).offset();
+            var point = event_cell(ev);
+            if (!point) return;
             if (farview_old_vc === undefined)
             {
                 farview_old_vc = {
@@ -309,11 +387,7 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
                     y: dungeon_renderer.view_center.y
                 }
             }
-            var x = Math.round((ev.pageX - display_x - offset.left)
-                               / cell_w + cell_x - 0.5);
-            var y = Math.round((ev.pageY - display_y - offset.top)
-                               / cell_h + cell_y - 0.5);
-            vgrdc(x, y);
+            vgrdc(point.x, point.y);
         }
     }
 
@@ -328,6 +402,8 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
 
     $(document).bind("game_init", function () {
         cell_x = cell_y = display_x = display_y = 0;
+        farview_old_vc = undefined;
+        geometry = ctx = overlay_ctx = overlay = null;
         clear();
 
         $("#minimap_expand_btn").off(".minimap")
@@ -341,14 +417,31 @@ function ($, comm, client, map_knowledge, dungeon_renderer, view_data,
                     comm.send_message("key", {keycode: 88});
             });
 
-        $("#minimap_surface").off(".minimap")
+        var surface = $("#minimap_surface");
+        if (typeof ResizeObserver !== "undefined" && surface[0])
+        {
+            if (!resize_observer)
+                resize_observer = new ResizeObserver(function () { fit_to(); });
+            resize_observer.observe(surface[0]);
+        }
+
+        surface.off(".minimap")
+            .on("click.minimap", "#minimap, #minimap_overlay", click_to_travel)
             .on("mousedown.minimap mousemove.minimap", minimap_farview)
             .on("mouseup.minimap mouseleave.minimap", stop_minimap_farview)
             .on("contextmenu.minimap", function () { return false; });
     });
 
+    $(document).on("game_cleanup", function () {
+        if (resize_observer)
+            resize_observer.disconnect();
+    });
+
     var minimap = {
+        fit_geometry: fit_geometry,
+        map_point: map_point,
         can_expand: function () { return false; },
+        can_travel: function () { return false; },
         extract_landmark: extract_landmark,
         travel_request: travel_request,
         init_options: init_options,

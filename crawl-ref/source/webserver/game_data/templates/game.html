@@ -70,8 +70,9 @@
     </div>
     <footer id="bottom_deck" class="ui-bottom-deck">
       <div id="action_dock_row" class="ui-command-bar">
-        <div id="arcane_hotbar" class="ui-arcane-strip" hidden>
-          <section id="arcane_dock" aria-labelledby="arcane_dock_title">
+        <div id="arcane_hotbar" class="ui-arcane-strip">
+          <span id="arcane_empty" class="ui-arcane-empty">No spells or abilities</span>
+          <section id="arcane_dock" aria-labelledby="arcane_dock_title" hidden>
             <h2 id="arcane_dock_title" class="ui-strip-tag">Spells</h2>
             <div class="arcane-slots"></div>
           </section>
@@ -171,6 +172,7 @@
       <section id="hero_armament" aria-label="Armament">
         <button type="button" id="stats_weapon_container" class="er-card hero_equipment" disabled>
           <canvas width="32" height="32" aria-hidden="true" hidden></canvas>
+          <span class="hero_equipment_placeholder" aria-hidden="true"></span>
           <span class="hero_equipment_copy">
             <span class="stats_caption">Main weapon</span>
             <span id="stats_weapon"></span>
@@ -179,6 +181,7 @@
         </button>
         <button type="button" id="stats_offhand_weapon_container" class="er-card hero_equipment" disabled>
           <canvas width="32" height="32" aria-hidden="true" hidden></canvas>
+          <span class="hero_equipment_placeholder" aria-hidden="true"></span>
           <span class="hero_equipment_copy">
             <span class="stats_caption">Offhand</span>
             <span id="stats_offhand_weapon"></span>
@@ -187,6 +190,7 @@
         </button>
         <button type="button" id="stats_quiver_container" class="er-card hero_equipment" disabled>
           <canvas width="32" height="32" aria-hidden="true" hidden></canvas>
+          <span class="hero_equipment_placeholder" aria-hidden="true"></span>
           <span class="hero_equipment_copy">
             <span class="stats_caption">Quiver</span>
             <span id="stats_quiver"></span>
@@ -211,6 +215,13 @@
         <canvas id="minimap_overlay"></canvas>
         <div id="minimap_landmarks"></div>
       </div>
+    </section>
+    <section id="tactical_panel" class="ui-tactical-panel" aria-label="Nearby tactical summary" hidden>
+      <header class="ui-tactical-header">
+        <span id="tactical_panel_title" class="ui-strip-tag">Nearby Threats</span>
+        <span id="tactical_panel_count" class="ui-tactical-count"></span>
+      </header>
+      <ul id="tactical_panel_list" class="ui-tactical-list"></ul>
     </section>
     <div id="sidebar_footer" class="ui-sidebar-footer" role="group" aria-label="Character and game commands">
       <button type="button" class="ui-micro-btn" data-command="m">Skills <kbd class="keybind-badge">m</kbd></button>

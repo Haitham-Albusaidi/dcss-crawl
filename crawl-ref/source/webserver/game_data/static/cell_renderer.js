@@ -310,41 +310,6 @@ function ($, view_data, gui, main, tileinfo_player, icons, dngn, enums,
             // half with increased transparency; for now, it looks
             // good enough.
 
-            var renderer = this;
-            function draw_dolls()
-            {
-                if ((fg_idx >= main.MAIN_MAX) && cell.doll)
-                {
-                    var mcache_map = {};
-                    if (cell.mcache)
-                    {
-                        for (var i = 0; i < cell.mcache.length; ++i)
-                            mcache_map[cell.mcache[i][0]] = i;
-                    }
-                    $.each(cell.doll, function (i, doll_part) {
-                        var xofs = 0;
-                        var yofs = 0;
-                        if (mcache_map[doll_part[0]] !== undefined)
-                        {
-                            var mind = mcache_map[doll_part[0]];
-                            xofs = cell.mcache[mind][1];
-                            yofs = cell.mcache[mind][2];
-                        }
-                        renderer.draw_player(doll_part[0],
-                                             x, y, xofs, yofs, doll_part[1]);
-                    });
-                }
-
-                if ((fg_idx >= tileinfo_player.MCACHE_START) && cell.mcache)
-                {
-                    $.each(cell.mcache, function (i, mcache_part) {
-                        if (mcache_part) {
-                            renderer.draw_player(mcache_part[0],
-                                                 x, y, mcache_part[1], mcache_part[2]);
-                        }
-                    });
-                }
-            }
 
             if (is_in_water && options.get("tile_display_mode") == "tiles")
             {
@@ -355,7 +320,7 @@ function ($, view_data, gui, main, tileinfo_player, icons, dngn, enums,
 
                     this.set_nonsubmerged_clip(x, y, 20);
 
-                    draw_dolls();
+                    this.draw_dolls(cell, fg_idx, x, y);
                 }
                 finally
                 {
@@ -368,7 +333,7 @@ function ($, view_data, gui, main, tileinfo_player, icons, dngn, enums,
                     this.ctx.globalAlpha = cell.trans ? 0.1 : 0.3;
                     this.set_submerged_clip(x, y, 20);
 
-                    draw_dolls();
+                    this.draw_dolls(cell, fg_idx, x, y);
                 }
                 finally
                 {
@@ -382,7 +347,7 @@ function ($, view_data, gui, main, tileinfo_player, icons, dngn, enums,
                 {
                     this.ctx.globalAlpha = cell.trans ? 0.55 : 1.0;
 
-                    draw_dolls();
+                    this.draw_dolls(cell, fg_idx, x, y);
                 }
                 finally
                 {
@@ -895,6 +860,42 @@ function ($, view_data, gui, main, tileinfo_player, icons, dngn, enums,
             finally
             {
                 this.ctx.restore();
+            }
+        },
+
+        draw_dolls: function(cell, fg_idx, x, y)
+        {
+            var renderer = this;
+            if ((fg_idx >= main.MAIN_MAX) && cell.doll)
+            {
+                var mcache_map = {};
+                if (cell.mcache)
+                {
+                    for (var i = 0; i < cell.mcache.length; ++i)
+                        mcache_map[cell.mcache[i][0]] = i;
+                }
+                $.each(cell.doll, function (i, doll_part) {
+                    var xofs = 0;
+                    var yofs = 0;
+                    if (mcache_map[doll_part[0]] !== undefined)
+                    {
+                        var mind = mcache_map[doll_part[0]];
+                        xofs = cell.mcache[mind][1];
+                        yofs = cell.mcache[mind][2];
+                    }
+                    renderer.draw_player(doll_part[0],
+                                         x, y, xofs, yofs, doll_part[1]);
+                });
+            }
+
+            if ((fg_idx >= tileinfo_player.MCACHE_START) && cell.mcache)
+            {
+                $.each(cell.mcache, function (i, mcache_part) {
+                    if (mcache_part) {
+                        renderer.draw_player(mcache_part[0],
+                                             x, y, mcache_part[1], mcache_part[2]);
+                    }
+                });
             }
         },
 

@@ -67,7 +67,7 @@ function setup() {
         return nodes.get(selector);
     }
 
-    $("#arcane_hotbar").prop("hidden", true);
+    $("#arcane_hotbar").prop("hidden", false);
     let dock;
     vm.runInNewContext(source, {
         document,
@@ -96,6 +96,7 @@ test("renders server spell and talent titles, sprites, costs, rates and native s
     const {dock, spells, talents, drawn, layout, $} = setup();
     dock.update({...keys, spells: [spell], abilities: [ability]}, 3);
     assert.equal($("#arcane_hotbar").prop("hidden"), false);
+    assert.equal($("#arcane_empty").prop("hidden"), true);
     assert.equal($("#talent_bar").prop("hidden"), false);
     assert.match(spells()[0].props["aria-label"], /Blink, 2 MP, 17% failure, z then B/);
     assert.equal(talents()[0].children[2].value, "Breath");
@@ -148,12 +149,14 @@ test("empty dock opens native memorisation, then clears on game cleanup", () => 
     const {dock, spells, sent, $, cleanup} = setup();
     dock.update({...keys, spells: [], abilities: []}, 0);
     assert.equal($("#talent_bar").prop("hidden"), true);
+    assert.equal($("#arcane_empty").prop("hidden"), false);
     assert.equal(spells()[0].value, "Memorise");
     assert.equal(spells()[0].children[0].value, "M");
     spells()[0].click();
     assert.deepEqual(sent, [["quick_cast", {kind: "memorise", letter: "", id: -1}]]);
     cleanup();
-    assert.equal($("#arcane_hotbar").prop("hidden"), true);
+    assert.equal($("#arcane_hotbar").prop("hidden"), false);
+    assert.equal($("#arcane_dock").prop("hidden"), true);
     assert.deepEqual(spells(), []);
 });
 
