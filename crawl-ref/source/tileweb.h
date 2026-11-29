@@ -101,6 +101,8 @@ struct player_info
     bool offhand_weapon;
     int8_t quiver_item;
     string quiver_desc;
+    string quiver_key;
+    int quiver_action_tile;
     string unarmed_attack;
     uint8_t weapon_colour;
     uint8_t offhand_weapon_colour;

@@ -1850,6 +1850,22 @@ void TilesFramework::_send_player(bool force_full)
                 you.quiver_action.get()->quiver_description().to_colour_string(LIGHTGRAY),
                 "quiver_desc");
 
+    const auto action = you.quiver_action.get();
+    const bool fireable = action->is_valid() && action->is_enabled();
+    const int fire_key = fireable ? command_to_key(CMD_FIRE) : 0;
+    _update_string(force_full, c.quiver_key,
+                   fire_key >= 32 && fire_key <= 126 ? string(1, char(fire_key)) : "",
+                   "quiver_key");
+
+    int action_tile = 0;
+    if (action->is_valid() && action->get_item() < 0)
+    {
+        const auto icons = action->get_tiles();
+        if (!icons.empty() && get_tile_texture(icons.front().tile) == TEX_GUI)
+            action_tile = icons.front().tile;
+    }
+    _update_int(force_full, c.quiver_action_tile, action_tile, "quiver_action_tile");
+
     item_def* weapon = you.weapon();
     item_def* offhand = you.offhand_weapon();
     _update_int(force_full, c.weapon_index, (int8_t) (weapon ? weapon->link : -1), "weapon_index");
@@ -1866,10 +1882,7 @@ void TilesFramework::_send_player(bool force_full)
                 "weapon_colour");
     _update_int(force_full, c.offhand_weapon_colour,
                 _stats_weapon_colour(offhand), "offhand_weapon_colour");
-    _update_int(force_full, c.quiver_available,
-                    you.quiver_action.get()->is_valid()
-                                && you.quiver_action.get()->is_enabled(),
-                "quiver_available");
+    _update_int(force_full, c.quiver_available, fireable, "quiver_available");
 
     json_close_object(true);
 
@@ -2184,6 +2197,29 @@ void TilesFramework::_send_cell(const coord_def &gc,
     }
     else if (!landmark && old_landmark)
         json_write_null("poi");
+
+    // Use the player's map knowledge, and only show floor stacks in sight.
+    const item_def* floor_item = next_mc.visible() && !next_mc.detected_item()
+                                 && you.see_cell(gc) ? next_mc.item() : nullptr;
+    if (floor_item && floor_item->defined())
+    {
+        const tileidx_t tile = tileidx_item(*floor_item);
+        json_open_object("floor_item");
+        // Quantity is displayed separately from the identification-aware name.
+        item_def single_item = *floor_item;
+        single_item.quantity = 1;
+        json_write_string("name", single_item.name(DESC_PLAIN, false, false, false));
+        json_write_int("quantity", floor_item->quantity);
+        json_open_array("tiles");
+        const tileidx_t base = tileidx_known_base_item(tile);
+        if (base)
+            json_write_int(base);
+        json_write_int(tile);
+        json_close_array();
+        json_close_object();
+    }
+    else if (current_mc.item())
+        json_write_null("floor_item");
 
     if (next_mc.monsterinfo())
         _send_monster(gc, next_mc.monsterinfo(), new_monster_locs, force_full);

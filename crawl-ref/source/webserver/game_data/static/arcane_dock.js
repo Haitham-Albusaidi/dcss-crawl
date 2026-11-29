@@ -66,10 +66,12 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util",
         var spells = $("#arcane_dock .arcane-slots").empty();
         var talents = $("#talent_bar .arcane-slots").empty();
         var talentBar = $("#talent_bar");
-        var wasHidden = bar.prop("hidden");
+        var empty = $("#arcane_empty");
+        var wasEmpty = empty.prop("hidden");
         var talentsWereHidden = talentBar.prop("hidden");
         slots = [];
-        bar.prop("hidden", !state);
+        empty.prop("hidden", !!state && !!(state.spells.length || state.abilities.length));
+        $("#arcane_dock").prop("hidden", !state);
         talentBar.prop("hidden", !state || !state.abilities.length);
         if (state) {
             state.spells.forEach(function (slot) {
@@ -87,7 +89,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util",
             }
             bar.scrollLeft(scroll);
         }
-        if (wasHidden !== bar.prop("hidden") || talentsWereHidden !== talentBar.prop("hidden"))
+        if (wasEmpty !== empty.prop("hidden") || talentsWereHidden !== talentBar.prop("hidden"))
             $(document).triggerHandler("arcane_dock_layout");
     }
 
