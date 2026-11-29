@@ -388,6 +388,7 @@ function ($, view_data, gui, main, tileinfo_player, icons, dngn, enums,
             // Draw main-tile overlays (i.e. zaps), on top of clouds.
             if (cell.ov)
             {
+                var renderer = this;
                 $.each(cell.ov, function (i, overlay)
                         {
                             if (dngn.FEAT_MAX <= overlay && overlay < main.MAIN_MAX)

@@ -2033,6 +2033,10 @@ body {
     white-space: nowrap;
 }
 
+.ui-arcane-empty[hidden] {
+    display: none !important;
+}
+
 .arcane-slot,
 .arcane-memorise {
     box-sizing: border-box;
@@ -6836,7 +6840,7 @@ button:focus-visible:has(> .keybind-badge) {
 #tactical_panel,
 #tactical_panel.ui-tactical-panel {
     box-sizing: border-box;
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     min-height: 0;
     max-height: clamp(112px, 23vh, 208px);
     display: flex;
@@ -7065,29 +7069,29 @@ span.ui-tactical-hp-fill.hp-almost_dead { background: var(--ui-danger); }
 @media (max-height: 780px) {
     #stats,
     #right_column #stats {
-        gap: 5px;
-        padding: 7px 10px;
+        gap: 4px;
+        padding: 6px 10px;
     }
 
     #hero_crest {
-        padding-bottom: 5px;
+        padding-bottom: 4px;
         gap: 8px;
     }
 
     #hero_portrait {
-        width: 36px;
-        height: 36px;
-        flex: 0 0 36px;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
     }
 
     #hero_meters {
-        gap: 4px;
-        padding-bottom: 5px;
+        gap: 3px;
+        padding-bottom: 4px;
     }
 
     .hero_equipment {
-        min-height: 38px;
-        padding: 3px 7px;
+        min-height: 32px;
+        padding: 2px 6px;
     }
 
     #hero_status_effects {
