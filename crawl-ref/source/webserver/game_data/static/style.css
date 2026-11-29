@@ -178,6 +178,10 @@ canvas {
     image-rendering: pixelated;
     image-rendering: crisp-edges;
 }
+#action-panel,
+#action-panel-placeholder {
+    display: none !important;
+}
 
 #bottom_deck {
     flex: 0 0 auto;
@@ -919,7 +923,8 @@ canvas {
 }
 
 .menu_more {
-    white-space: pre;
+    white-space: pre-wrap;
+    word-break: break-word;
     margin-top: 5px;
 }
 
@@ -2254,6 +2259,20 @@ body {
     border-color: var(--ui-border-muted);
     background: var(--ui-bg-well);
 }
+.elden-slot.elden-toggle-slot {
+    flex-direction: column;
+    gap: 1px;
+}
+.elden-slot.elden-toggle-slot .elden-slot-icon {
+    font-size: 14px;
+    line-height: 1;
+}
+.elden-slot.elden-toggle-slot .elden-slot-badge {
+    position: static;
+    font-size: 8px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+}
 
 .elden-slot.elden-toggle-slot.active {
     background: rgba(196, 154, 69, 0.16);
@@ -2336,7 +2355,7 @@ body {
 
 .elden-drawer-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
 }
 
@@ -3064,8 +3083,10 @@ button.hero_status { cursor: help; }
 
 .inv-header-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 8px 12px;
     width: 100%;
 }
 
@@ -3098,12 +3119,16 @@ button.hero_status { cursor: help; }
     border-radius: 4px;
     padding: 2px 8px;
     letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .inv-header-actions {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .inv-action-btn {
@@ -4369,12 +4394,15 @@ button.hero_status { cursor: help; }
 }
 
 .menu_inventory .menu_title {
-    width: 416px !important;
+    width: 100% !important;
+    min-width: 416px;
     margin: 0 auto 6px auto !important;
+    box-sizing: border-box !important;
 }
 
 .menu_inventory .inv-header-bar {
-    width: 416px !important;
+    width: 100% !important;
+    min-width: 416px;
     box-sizing: border-box !important;
 }
 

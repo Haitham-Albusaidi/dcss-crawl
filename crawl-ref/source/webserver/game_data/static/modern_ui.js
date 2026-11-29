@@ -236,6 +236,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
             show_dpad = !show_dpad;
             $(this).toggleClass("active", show_dpad);
             $dock.find("#elden-dpad-popover").toggleClass("hidden", !show_dpad);
+            $tooltip.removeClass("visible");
             if (show_dpad && show_drawer) {
                 close_drawer();
             }
@@ -247,6 +248,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
             show_drawer = !show_drawer;
             $(this).toggleClass("active", show_drawer);
             $dock.find("#elden-drawer").toggleClass("hidden", !show_drawer);
+            $tooltip.removeClass("visible");
             if (show_drawer && show_dpad) {
                 close_dpad();
             }
@@ -295,6 +297,11 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
 
         var tooltip_targets = ".elden-slot, .elden-drawer-item, .elden-compass-btn";
         $dock.on("mouseenter focusin", tooltip_targets, function () {
+            if ((this.id === "elden-dpad-toggle" && show_dpad)
+                || (this.id === "elden-more-toggle" && show_drawer)) {
+                $tooltip.removeClass("visible");
+                return;
+            }
             var action = $(this).data("action");
             if (!action) return;
 

@@ -1125,7 +1125,7 @@ function ($, comm, client, ui, enums, cr, util, options, scroller, ttp, player, 
             if (hasToggle) {
                 html += '    <button type="button" class="inv-action-btn" id="inv-mode-btn">⇄ Describe ' + keybinds.html("!") + '</button>';
             }
-            html += '    <button type="button" class="inv-action-btn inv-close-btn" id="inv-close-btn" aria-label="Close">✕ ' + keybinds.html("Esc") + '</button>';
+            html += '    <button type="button" class="inv-action-btn inv-close-btn" id="inv-close-btn" data-hotkey="Escape" aria-label="Close">✕ ' + keybinds.html("Esc") + '</button>';
             html += '  </div>';
             html += '</div>';
 

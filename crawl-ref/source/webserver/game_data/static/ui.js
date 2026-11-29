@@ -49,7 +49,7 @@ function ($, comm, client, options, focus_trap, keybinds) {
             return;
 
         if (!ev.shiftKey && (ev.key === "Tab" || ev.key === "Escape")
-            && wrapper.find(".character-creation-modern, .modern-item-insp, #inv-switch-cat-btn").length)
+            && wrapper.find(".character-creation-modern, .modern-item-insp, #inv-switch-cat-btn, #inv-close-btn").length)
         {
             ui_hotkey_handler(ev);
             if (ev.defaultPrevented)
