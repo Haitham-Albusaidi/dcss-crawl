@@ -78,7 +78,7 @@ function ($, comm, client, textinput, util, options) {
     function fit_height(height, position)
     {
         $("#messages_container").css({
-            height: expanded ? height : "",
+            height: height,
             "max-height": height
         });
         restore_scroll(position);

@@ -1,37 +1,215 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
 :root {
-    --stat-font: var(--crt-font), monospace;
-    --msg-font: var(--crt-font), monospace;
-    --lbl-font: var(--crt-font), monospace;
-    --action-font: var(--crt-font), monospace;
+    /* ======================================================================
+       Canonical Dark-Fantasy Design System Tokens
+       ====================================================================== */
+
+    /* Canvas & Surfaces */
+    --ui-bg-void: #07080b;
+    --ui-bg-rail: #101319;
+    --ui-bg-deck: #11151c;
+    --ui-bg-panel: #101319;
+    --ui-bg-elevated: #171c25;
+    --ui-bg-well: #0b0d12;
+    --ui-bg-overlay: rgba(14, 17, 23, 0.94);
+
+    /* Borders & Accents (Restrained Gold Hierarchy) */
+    --ui-border-subtle: rgba(255, 255, 255, 0.08);
+    --ui-border-muted: rgba(188, 152, 86, 0.20);
+    --ui-border-accent: #c49a45;
+    --ui-gold: #d6b36a;
+    --ui-gold-bright: #efd593;
+    --ui-gold-dim: #8f7748;
+
+    /* Typography */
+    --ui-font-display: 'Cinzel', Georgia, serif;
+    --ui-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --ui-font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+    /* Text Hierarchy */
+    --ui-text-primary: #ece7db;
+    --ui-text-secondary: #969186;
+    --ui-text-dim: #666158;
+
+    /* Semantic Status Colors */
+    --ui-hp: #3d8c66;
+    --ui-hp-warn: #c48a3a;
+    --ui-hp-crit: #bf4b59;
+    --ui-mp: #4775bd;
+    --ui-danger: #e06c78;
+    --ui-emerald: #68b88e;
+    --ui-amber: #d4a359;
+
+    /* Spacing, Radii & Motion */
+    --ui-sidebar-width: clamp(288px, 21vw, 336px);
+    --ui-radius-sm: 4px;
+    --ui-radius-md: 6px;
+    --ui-radius-lg: 8px;
+    --ui-dur-fast: 120ms;
+    --ui-dur-med: 180ms;
+
+    /* Legacy Font Bindings */
+    --stat-font: var(--ui-font-sans);
+    --lbl-font: var(--ui-font-sans);
+    --action-font: var(--ui-font-sans);
+    --msg-font: var(--ui-font-mono);
+
+    /* Legacy --er-* Aliases (Modal & Codex Compatibility) */
+    --er-font-title: var(--ui-font-display);
+    --er-font-serif: var(--ui-font-display);
+    --er-font-sans: var(--ui-font-sans);
+    --er-font-mono: var(--ui-font-mono);
+
+    --er-gold-bright: var(--ui-gold-bright);
+    --er-gold-primary: var(--ui-gold);
+    --er-gold-highlight: var(--ui-gold);
+    --er-gold-light: var(--ui-gold-bright);
+    --er-gold-ink: var(--ui-gold);
+    --er-gold-dim: var(--ui-gold-dim);
+    --er-gold-border: var(--ui-border-muted);
+    --er-gold-glow: rgba(196, 154, 69, 0.24);
+    --er-brass: var(--ui-border-accent);
+    --er-brass-line: var(--ui-border-muted);
+    --er-brass-glow: 0 0 10px rgba(196, 154, 69, 0.20);
+
+    --er-obsidian-95: var(--ui-bg-overlay);
+    --er-obsidian-85: rgba(14, 17, 23, 0.88);
+    --er-obsidian-65: rgba(14, 17, 23, 0.68);
+    --er-surface: var(--ui-bg-rail);
+    --er-surface-deep: var(--ui-bg-well);
+
+    --er-hp-red: #9b3542;
+    --er-hp-gradient: linear-gradient(90deg, #275840 0%, #3d8c66 100%);
+    --er-mp-blue: var(--ui-mp);
+    --er-mp-gradient: linear-gradient(90deg, #2d4e85 0%, #4775bd 100%);
+
+    --er-text-primary: var(--ui-text-primary);
+    --er-text-secondary: var(--ui-text-secondary);
+    --er-text-dim: var(--ui-text-dim);
+
+    --er-emerald: var(--ui-emerald);
+    --er-amber: var(--ui-amber);
+    --er-crimson: var(--ui-danger);
+
+    /* Crawl ANSI Palette */
+    --color-0: #000000; /* black */
+    --color-1: #005afa; /* blue */
+    --color-2: #4e9a06; /* green */
+    --color-3: #06989a; /* cyan */
+    --color-4: #b30009; /* red */
+    --color-5: #cd21cb; /* magenta */
+    --color-6: #8f5902; /* brown */
+    --color-7: #babdb6; /* lightgray */
+    --color-8: #555753; /* darkgray */
+    --color-9: #5e78ff; /* lightblue */
+    --color-10: #8ae234; /* lightgreen */
+    --color-11: #34e2e2; /* lightcyan */
+    --color-12: #ef2929; /* lightred */
+    --color-13: #fd59fa; /* lightmagenta */
+    --color-14: #fce94f; /* yellow */
+    --color-15: #eeeeec; /* white */
 }
 
 body {
-    margin: 0px;
+    margin: 0;
     overflow: hidden;
     text-size-adjust: none;
+    background-color: var(--ui-bg-void);
+    color: var(--ui-text-primary);
+    font-family: var(--ui-font-sans);
 }
 
 canvas {
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
+    -moz-user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
 }
 
 #lobby {
     margin: 4px;
 }
 
+/* ==========================================================================
+   Three-Zone Viewport Shell (#normal -> #left_column + #right_column)
+   ========================================================================== */
+#normal {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--ui-bg-void);
+    box-sizing: border-box;
+}
+
+#normal:not([style*="display: none"]):not([style*="display:none"]):not([hidden]),
+#normal.ui-normal-active:not([style*="display: none"]):not([style*="display:none"]):not([hidden]) {
+    display: flex !important;
+    flex-direction: row;
+    align-items: stretch;
+}
+
 #left_column {
-    line-height: 1em;
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ui-bg-void);
+    line-height: 1.2;
+    overflow: hidden;
+}
+
+#dungeon_stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--ui-bg-void);
+}
+
+#dungeon {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+#action-panel,
+#action-panel-placeholder {
+    display: none !important;
+}
+
+#bottom_deck {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--ui-bg-deck);
+    border-top: 1px solid var(--ui-border-muted);
 }
 
 #right_column {
-    display: inline-block;
-    vertical-align: top;
-    position: absolute;
-    right: 0px;
-    top: 0px;
+    position: static;
+    flex: 0 0 auto;
+    width: var(--ui-sidebar-width);
+    height: 100dvh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    margin: 0;
+    padding-bottom: 36px;
+    background: var(--ui-bg-rail);
+    border-left: 1px solid var(--ui-border-muted);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-border-muted) transparent;
 }
 
 .colour_black { color: black; }
@@ -54,8 +232,8 @@ canvas {
 #message_pane {
     width: 100%;
     box-sizing: border-box;
-    padding: 4px 8px;
-    font-family: var(--msg-font);
+    padding: 4px 10px 6px;
+    font-family: var(--ui-font-mono);
 }
 
 .floating-events {
@@ -73,12 +251,13 @@ canvas {
 
 .floating-event-label {
     display: block;
-    padding: 1px 4px;
-    border-radius: 4px;
-    background: rgba(10, 9, 12, 0.86);
-    color: #ffe1a0;
-    font: 700 clamp(11px, 1.2vw, 15px)/1.25 var(--er-font-sans, system-ui, sans-serif);
-    text-shadow: 0 1px 2px #000;
+    padding: 1px 5px;
+    border-radius: var(--ui-radius-sm);
+    background: rgba(11, 13, 18, 0.86);
+    border: 1px solid var(--ui-border-subtle);
+    color: var(--ui-gold-bright);
+    font: 700 clamp(11px, 1.15vw, 14px)/1.25 var(--ui-font-sans);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
     box-sizing: border-box;
     max-width: min(240px, var(--floating-label-width, 240px));
     overflow: hidden;
@@ -88,26 +267,26 @@ canvas {
 }
 
 .floating-event-label.damage { color: #f87171; }
-.floating-event-label.damage.heavy { font-weight: 900; }
+.floating-event-label.damage.heavy { font-weight: 800; }
 .floating-event-label.damage.player,
 .floating-event-label.status,
-.floating-event-label.warning { color: #ef4444; }
-.floating-event-label.attack { color: #e5c158; }
+.floating-event-label.warning { color: var(--ui-danger); }
+.floating-event-label.attack { color: var(--ui-gold); }
 .floating-event-label.miss,
 .floating-event-label.dodge,
-.floating-event-label.block { color: #94a3b8; }
+.floating-event-label.block { color: var(--ui-text-secondary); }
 .floating-event-label.slain {
-    border: 1px solid #fbbf24;
-    color: #fbbf24;
-    background: #201708;
-    box-shadow: 0 0 6px rgba(251, 191, 36, 0.4);
+    border-color: var(--ui-border-accent);
+    color: var(--ui-gold-bright);
+    background: rgba(28, 22, 12, 0.92);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
     letter-spacing: 0.08em;
 }
-.floating-event-label.discovery { color: #f7d479; }
-.floating-event-label.discovery.item { color: #34d399; }
+.floating-event-label.discovery { color: var(--ui-gold-bright); }
+.floating-event-label.discovery.item { color: var(--ui-emerald); }
 .floating-event-label.healing,
-.floating-event-label.status.beneficial { color: #4ade80; }
-.floating-event-label.spell { color: #c084fc; }
+.floating-event-label.status.beneficial { color: var(--ui-emerald); }
+.floating-event-label.spell { color: #a8c0f0; }
 
 @keyframes floating-event-rise {
     0% { opacity: 0; transform: translate(-50%, -85%); }
@@ -130,8 +309,11 @@ canvas {
     overflow-y: hidden;
 }
 #messages {
-    line-height: 1.4em;
+    line-height: 1.38;
     width: 100%;
+    font-family: var(--ui-font-mono);
+    font-size: 12px;
+    color: var(--ui-text-primary);
 }
 .prefix_glyph.command_marker {
     color: var(--color-8); /* darkgray */
@@ -142,37 +324,39 @@ canvas {
 .game_message {
     white-space: pre-wrap;
     border-inline-start: 2px solid transparent;
-    padding-inline-start: 4px;
+    padding-inline-start: 5px;
 }
 
 #messages .message-damage {
-    border-color: #fdba74;
-    background: rgba(251, 146, 60, 0.08);
-    color: #fdba74;
+    border-color: var(--ui-hp-warn);
+    background: rgba(196, 138, 58, 0.09);
+    color: #f0c994;
 }
 
 #messages .message-status {
-    border-color: #93c5fd;
-    background: rgba(96, 165, 250, 0.08);
-    color: #bfdbfe;
+    border-color: var(--ui-mp);
+    background: rgba(71, 117, 189, 0.09);
+    color: #b7cef4;
 }
 
 #messages .message-warning {
-    border-color: #fb7185;
-    background: rgba(244, 63, 94, 0.12);
-    color: #fda4af;
+    border-color: var(--ui-danger);
+    background: rgba(224, 108, 120, 0.12);
+    color: #f5aeb6;
     font-weight: 700;
 }
 
 #minimap_block {
-    display: block;
+    display: flex;
+    flex-direction: column;
     position: relative;
-    margin: 6px auto;
+    margin: 0;
 }
 
 #minimap, #minimap_overlay {
     position: absolute;
     inset: 0;
+    image-rendering: pixelated;
 }
 
 
@@ -397,12 +581,13 @@ canvas {
    ========================================================================== */
 
 #monster_hud {
-    position: fixed;
-    top: 14px;
-    inset-inline: 0;
-    margin-inline: auto;
-    z-index: 10000;
-    width: min(440px, calc(100% - 24px));
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 20;
+    width: min(420px, calc(100% - 24px));
     pointer-events: none;
 }
 
@@ -415,11 +600,11 @@ canvas {
     width: fit-content;
     margin-inline: auto;
     padding: 3px 8px;
-    background: #11141b;
-    color: var(--er-gold-bright);
-    border: 1px solid rgba(197, 160, 89, 0.4);
-    border-radius: 4px;
-    font: 11px var(--er-font-sans);
+    background: var(--ui-bg-overlay);
+    color: var(--ui-gold);
+    border: 1px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-sm);
+    font: 600 11px/1.2 var(--ui-font-sans);
     cursor: pointer;
 }
 
@@ -431,20 +616,20 @@ canvas {
 #top_target_card {
     width: 100%;
     pointer-events: auto;
-    padding: 8px 14px !important;
-    background: radial-gradient(circle at 50% 20%, rgba(22, 25, 34, 0.96) 0%, rgba(10, 12, 16, 0.99) 100%) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border: 1px solid var(--er-gold-bright) !important;
-    border-radius: 8px !important;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95), 0 0 20px rgba(197, 160, 89, 0.3) !important;
+    padding: 9px 12px !important;
+    background: var(--ui-bg-overlay) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--ui-border-muted) !important;
+    border-radius: var(--ui-radius-lg) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78) !important;
     box-sizing: border-box !important;
     cursor: pointer !important;
     display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
-    transition: box-shadow 0.25s ease-out;
-    animation: target-slide-down 0.25s ease-out !important;
+    gap: 11px !important;
+    transition: border-color var(--ui-dur-fast) ease, box-shadow var(--ui-dur-med) ease;
+    animation: target-slide-down 160ms ease-out !important;
 }
 
 #top_target_card[hidden] {
@@ -452,46 +637,47 @@ canvas {
 }
 
 @keyframes target-slide-down {
-    0% { opacity: 0; transform: translateY(-10px); }
+    0% { opacity: 0; transform: translateY(-6px); }
     100% { opacity: 1; transform: translateY(0); }
 }
 
 #top_target_card:hover {
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.98), 0 0 28px rgba(197, 160, 89, 0.45) !important;
+    border-color: var(--ui-border-accent) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(196, 154, 69, 0.16) !important;
 }
 
-/* Unique Boss Card */
+/* Unique Boss Card — crimson accent reserved for uniques */
 #top_target_card.mon-unique {
-    border-color: rgba(239, 68, 68, 0.85) !important;
-    background: radial-gradient(circle at 50% 20%, rgba(48, 16, 24, 0.98) 0%, rgba(20, 8, 12, 0.99) 100%) !important;
-    box-shadow: 0 16px 44px rgba(239, 68, 68, 0.35), 0 0 24px rgba(239, 68, 68, 0.4) !important;
-    animation: target-slide-down 0.25s ease-out, boss-pulse 2.2s infinite ease-in-out !important;
+    border-color: var(--ui-danger) !important;
+    background: radial-gradient(circle at 50% 20%, rgba(44, 15, 22, 0.96) 0%, rgba(16, 8, 12, 0.98) 100%) !important;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.85), 0 0 18px rgba(224, 108, 120, 0.28) !important;
+    animation: target-slide-down 160ms ease-out, boss-pulse 2.2s infinite ease-in-out !important;
 }
 
 #top_target_card.mon-nasty {
-    border-color: rgba(239, 68, 68, 0.6) !important;
+    border-color: rgba(224, 108, 120, 0.45) !important;
 }
 
 #top_target_card.mon-friendly {
-    border-color: rgba(34, 197, 94, 0.6) !important;
-    background: radial-gradient(circle at 50% 20%, rgba(16, 36, 24, 0.96) 0%, rgba(8, 18, 12, 0.99) 100%) !important;
+    border-color: rgba(104, 184, 142, 0.45) !important;
+    background: radial-gradient(circle at 50% 20%, rgba(14, 30, 22, 0.95) 0%, rgba(10, 14, 14, 0.98) 100%) !important;
 }
 
 .er-target-avatar-box {
-    flex: 0 0 auto !important;
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 6px !important;
-    background: rgba(0, 0, 0, 0.7) !important;
-    border: 1px solid rgba(197, 160, 89, 0.3) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: var(--ui-bg-well) !important;
+    border: 1px solid var(--ui-border-subtle) !important;
+    display: grid !important;
+    place-items: center !important;
     overflow: hidden !important;
 }
 
 .er-target-avatar-box canvas {
     display: block !important;
+    image-rendering: pixelated !important;
 }
 
 #top_target_card.mon-unseen {
@@ -519,29 +705,32 @@ canvas {
 }
 
 .er-target-name {
-    font-family: var(--er-font-title) !important;
-    font-size: 14px !important;
+    font-family: var(--ui-font-display) !important;
+    font-size: 15px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.05em !important;
-    color: var(--er-gold-bright) !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.03em !important;
+    color: var(--ui-gold-bright) !important;
     text-transform: capitalize !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
 }
 
 .er-target-tags {
     display: flex !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: 4px !important;
+    flex: 0 0 auto !important;
 }
 
-.er-target-dist {
-    font-family: var(--er-font-title) !important;
-    font-size: 9px !important;
+.er-target-dist,
+.er-target-badge {
+    font-family: var(--ui-font-sans) !important;
+    font-size: 9.5px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.04em !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.05em !important;
     padding: 1px 6px !important;
     border-radius: 3px !important;
     white-space: nowrap !important;
@@ -549,45 +738,38 @@ canvas {
 }
 
 .er-target-dist.dist-melee {
-    background: rgba(220, 38, 38, 0.25) !important;
-    border: 1px solid rgba(239, 68, 68, 0.6) !important;
-    color: #fca5a5 !important;
+    background: rgba(224, 108, 120, 0.16) !important;
+    border: 1px solid rgba(224, 108, 120, 0.45) !important;
+    color: #f4a4ad !important;
 }
 
 .er-target-dist.dist-ranged {
-    background: rgba(56, 189, 248, 0.15) !important;
-    border: 1px solid rgba(56, 189, 248, 0.4) !important;
-    color: #7dd3fc !important;
+    background: rgba(71, 117, 189, 0.16) !important;
+    border: 1px solid rgba(71, 117, 189, 0.45) !important;
+    color: #9ec0f2 !important;
 }
 
 .er-target-badge {
-    font-family: var(--er-font-title) !important;
-    font-size: 9px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.04em !important;
-    padding: 1px 6px !important;
-    border-radius: 3px !important;
-    white-space: nowrap !important;
-    text-transform: uppercase !important;
-    border: 1px solid rgba(197, 160, 89, 0.4);
-    color: var(--er-text-secondary);
+    border: 1px solid var(--ui-border-subtle);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ui-text-secondary);
 }
 
-/* HP Track */
+/* HP Track (harmonized 5px track) */
 .er-target-hp-track {
     width: 100% !important;
-    height: 7px !important;
-    background: rgba(0, 0, 0, 0.75) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    height: 5px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 0 !important;
     border-radius: 3px !important;
     overflow: hidden !important;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8) !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7) !important;
 }
 
 .er-target-hp-fill {
     height: 100% !important;
-    border-radius: 2px !important;
-    transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+    border-radius: 3px !important;
+    transition: width var(--ui-dur-med) ease-out !important;
 }
 
 .er-target-footer {
@@ -597,36 +779,37 @@ canvas {
     align-items: center !important;
     justify-content: space-between !important;
     width: 100% !important;
-    font-family: var(--er-font-sans) !important;
-    font-size: 10px !important;
-    color: var(--er-text-secondary) !important;
+    font-family: var(--ui-font-sans) !important;
+    font-size: 11px !important;
+    color: var(--ui-text-secondary) !important;
 }
 
 .er-target-hp-text {
+    font-family: var(--ui-font-mono) !important;
+    font-variant-numeric: tabular-nums !important;
     font-weight: 500 !important;
-    color: #e2e8f0 !important;
+    color: var(--ui-text-primary) !important;
 }
 
 .er-target-avg-hp {
-    color: var(--er-gold-dim) !important;
-    font-family: var(--er-font-title) !important;
-    font-size: 9px !important;
+    color: var(--ui-text-secondary) !important;
+    font-family: var(--ui-font-mono) !important;
+    font-size: 10px !important;
     font-weight: 600 !important;
-    letter-spacing: 0.04em !important;
 }
 
 .er-target-status {
-    color: #fde68a;
+    color: var(--ui-gold-bright);
     font-weight: 600;
 }
 
 .er-target-nearby-count {
-    color: #38bdf8 !important;
-    font-family: var(--er-font-title) !important;
-    font-size: 9px !important;
-    font-weight: 700 !important;
-    background: rgba(56, 189, 248, 0.12) !important;
-    border: 1px solid rgba(56, 189, 248, 0.3) !important;
+    color: #9ec0f2 !important;
+    font-family: var(--ui-font-mono) !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    background: rgba(71, 117, 189, 0.14) !important;
+    border: 1px solid rgba(71, 117, 189, 0.35) !important;
     border-radius: 3px !important;
     padding: 0 5px !important;
 }
@@ -740,7 +923,8 @@ canvas {
 }
 
 .menu_more {
-    white-space: pre;
+    white-space: pre-wrap;
+    word-break: break-word;
     margin-top: 5px;
 }
 
@@ -800,25 +984,6 @@ canvas {
 
 .input_skill_target input {
     max-width: 5em;
-}
-
-:root {
-    --color-0: #000000; /* black */
-    --color-1: #005afa; /* blue */
-    --color-2: #4e9a06; /* green */
-    --color-3: #06989a; /* cyan */
-    --color-4: #b30009; /* red */
-    --color-5: #cd21cb; /* magenta */
-    --color-6: #8f5902; /* brown */
-    --color-7: #babdb6; /* lightgray */
-    --color-8: #555753; /* darkgray */
-    --color-9: #5e78ff; /* lightblue */
-    --color-10: #8ae234; /* lightgreen */
-    --color-11: #34e2e2; /* lightcyan */
-    --color-12: #ef2929; /* lightred */
-    --color-13: #fd59fa; /* lightmagenta */
-    --color-14: #fce94f; /* yellow */
-    --color-15: #eeeeec; /* white */
 }
 
 #game .fg0 { color: var(--color-0); } /* black */
@@ -1757,75 +1922,47 @@ div.settings-buttons button {
    ELDEN RING & DARK FANTASY SEAMLESS UI SYSTEM
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
-:root {
-    --er-font-title: 'Cinzel', Garamond, 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-    --er-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --er-font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
-
-    /* Antique Gold & Brass Palette */
-    --er-gold-bright: #f0db99;
-    --er-gold-primary: #c5a059;
-    --er-gold-dim: #8c7343;
-    --er-gold-border: rgba(197, 160, 89, 0.35);
-    --er-gold-glow: rgba(240, 219, 153, 0.45);
-
-    /* Obsidian & Soot Translucency */
-    --er-obsidian-95: rgba(10, 11, 14, 0.95);
-    --er-obsidian-85: rgba(12, 13, 16, 0.85);
-    --er-obsidian-65: rgba(14, 15, 18, 0.65);
-
-    /* Dark Souls HP Crimson & MP Cerulean */
-    --er-hp-red: #a81c1c;
-    --er-hp-gradient: linear-gradient(90deg, #500e0e 0%, #8c1616 45%, #dc2626 100%);
-    --er-mp-blue: #2563eb;
-    --er-mp-gradient: linear-gradient(90deg, #0e1e3e 0%, #1d4ed8 50%, #38bdf8 100%);
-
-    /* Atmospheric Text */
-    --er-text-primary: #ede8dc;
-    --er-text-secondary: #a39b8b;
-    --er-text-dim: #6e675b;
-
-    --stat-font: var(--er-font-sans);
-    --lbl-font: var(--er-font-sans);
-    --action-font: var(--er-font-sans);
-    --msg-font: var(--er-font-mono);
-}
-
 /* Atmospheric Global Canvas */
 body {
-    background-color: #07080a !important;
-    color: var(--er-text-primary);
-    font-family: var(--er-font-sans);
+    background-color: var(--ui-bg-void) !important;
+    color: var(--ui-text-primary);
+    font-family: var(--ui-font-sans);
     overflow: hidden;
 }
 
 /* ==========================================================================
-   1. Diegetic Floating Action Dock (Elden Ring Quick Slots)
+   1. Unified Action Bar & Arcane Dock (#action_dock_row)
    ========================================================================== */
 #action_dock_row {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 4px;
-    padding: 4px 6px;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--ui-border-subtle);
+    background: rgba(13, 16, 22, 0.92);
 }
 
 #arcane_hotbar {
     box-sizing: border-box;
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-    width: max-content;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
     max-width: 100%;
-    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 0 10px;
     overflow-x: auto;
-    border: 1px solid #c49a45;
-    border-radius: 4px;
-    background: rgba(16, 20, 26, 0.94);
+    border: 0;
+    border-left: 1px solid var(--ui-border-subtle);
+    border-radius: 0;
+    background: transparent;
     scrollbar-width: thin;
-    scrollbar-color: #9e7b39 #171b22;
+    scrollbar-color: var(--ui-border-muted) transparent;
 }
 
 #arcane_hotbar[hidden],
@@ -1838,103 +1975,163 @@ body {
 }
 
 #talent_bar {
-    padding-left: 8px;
-    border-left: 1px solid rgba(196, 154, 69, 0.45);
+    padding-left: 10px;
+    border-left: 1px solid var(--ui-border-subtle);
 }
 
-#arcane_hotbar h2 {
-    margin: 0 0 3px;
-    color: #e5c17d;
-    font: 600 11px/14px var(--er-font-title, Cinzel, serif);
+#arcane_hotbar h2,
+.ui-strip-tag {
+    margin: 0 0 2px;
+    color: var(--ui-text-secondary);
+    font: 600 9.5px/1.1 var(--ui-font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .arcane-slots {
     display: flex;
-    gap: 4px;
+    align-items: center;
+    gap: 5px;
 }
 
 .arcane-slot,
 .arcane-memorise {
     box-sizing: border-box;
-    height: 54px;
-    border: 1px solid #806435;
-    border-radius: 3px;
-    background: #171b22;
-    color: #eee5d2;
+    height: 42px;
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-bg-well);
+    color: var(--ui-text-primary);
     cursor: pointer;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, box-shadow var(--ui-dur-fast) ease;
 }
 
 .arcane-slot {
     display: grid;
-    grid-template: repeat(3, minmax(0, 1fr)) / 32px minmax(0, 1fr) auto;
+    grid-template: 1fr 1fr / 28px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0 4px;
-    width: 132px;
-    padding: 2px 4px;
+    gap: 1px 6px;
+    min-width: 124px;
+    max-width: 168px;
+    width: auto;
+    flex: 0 0 auto;
+    padding: 3px 6px;
     text-align: left;
-    font: 11px/1.1 var(--er-font-mono, monospace);
+    font: 11px/1.15 var(--ui-font-sans);
 }
 
 .arcane-icon {
-    grid-area: 1 / 1 / 4;
-    width: 32px;
-    height: 32px;
+    grid-area: 1 / 1 / 3 / 2;
+    width: 28px;
+    height: 28px;
     image-rendering: pixelated;
 }
 
-.arcane-name,
-.arcane-cost {
-    grid-column: 2 / 4;
+.arcane-name {
+    grid-area: 1 / 2 / 2 / 3;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: 600;
+    color: var(--ui-text-primary);
 }
 
-.arcane-name { font-weight: 700; }
-.arcane-cost { color: #b9d6f0; }
-.arcane-failure { color: #f1c796; }
-.arcane-keys { display: flex; gap: 2px; }
+.arcane-keys {
+    grid-area: 1 / 3 / 2 / 4;
+    display: flex;
+    gap: 2px;
+    justify-self: end;
+}
+
+.arcane-cost {
+    grid-area: 2 / 2 / 3 / 3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    color: #7aa7e8;
+}
+
+.arcane-failure {
+    grid-area: 2 / 3 / 3 / 4;
+    justify-self: end;
+    white-space: nowrap;
+    font-family: var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10px;
+    color: var(--ui-text-secondary);
+}
 
 .arcane-keys .keybind-badge {
     min-width: 0;
-    padding: 0 2px;
-    font-size: 10px;
+    padding: 0 3px;
+    font-size: 9.5px;
 }
 
 .arcane-memorise {
-    padding: 0 12px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    border-color: var(--ui-border-muted);
+    color: var(--ui-gold);
+    font: 600 11.5px/1 var(--ui-font-sans);
 }
 
 .arcane-memorise .keybind-badge {
-    margin-left: 6px;
+    margin-left: 2px;
 }
 
 #arcane_hotbar button:enabled:is(:hover, :focus-visible) {
-    border-color: #e5c17d;
-    box-shadow: inset 0 0 10px rgba(196, 154, 69, 0.27);
+    background: var(--ui-bg-elevated);
+    border-color: var(--ui-border-accent);
+    box-shadow: 0 0 0 1px rgba(196, 154, 69, 0.16);
+    outline: none;
 }
 
 #arcane_hotbar button:disabled {
-    opacity: 0.48;
+    opacity: 0.45;
     cursor: default;
+}
+
+@media (max-width: 960px) {
+    #action_dock_row {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px 8px;
+    }
+
+    #arcane_hotbar {
+        flex: 1 1 100%;
+        width: 100%;
+        border-left: 0;
+        border-top: 1px solid var(--ui-border-subtle);
+        padding: 5px 0 0;
+    }
 }
 
 @media (max-width: 520px) {
     #arcane_hotbar {
-        gap: 4px;
-        padding-inline: 4px;
+        gap: 6px;
     }
 
-    #talent_bar { padding-left: 4px; }
+    #talent_bar {
+        padding-left: 6px;
+    }
 
     .arcane-slot {
-        grid-template: 25px 11px 11px / minmax(0, 1fr) auto;
-        width: 73px;
-        padding-inline: 3px;
+        grid-template: 24px 13px 13px / minmax(0, 1fr) auto;
+        min-width: 82px;
+        max-width: 110px;
+        height: auto;
+        padding: 3px 4px;
         font-size: 10px;
     }
 
-    .arcane-icon { grid-area: 1 / 1; width: 24px; height: 24px; }
+    .arcane-icon { grid-area: 1 / 1; width: 22px; height: 22px; }
     .arcane-keys { grid-area: 1 / 2; }
     .arcane-name { grid-area: 2 / 1 / auto / 3; }
     .arcane-cost { grid-area: 3 / 1; }
@@ -1942,152 +2139,159 @@ body {
     .arcane-failure-label { display: none; }
 }
 
-body:has(#arcane_hotbar:not([hidden])) #chat {
-    max-width: calc(100vw - 48px);
-}
-
-body:has(#arcane_hotbar:not([hidden])) #chat_input {
-    box-sizing: border-box;
-    max-width: 100%;
-}
-
 .elden-dock {
+    flex: 0 0 auto;
     pointer-events: auto;
     user-select: none;
     max-width: 100%;
-}
-
-.elden-dock-inner > :is(.elden-drawer, .elden-dpad-popover) {
-    position: absolute;
-    bottom: 100%;
-    z-index: 5;
-    box-sizing: border-box;
-    max-width: 100%;
-    max-height: 45vh;
-    overflow: auto;
 }
 
 .elden-dock-inner {
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
 }
 
-/* Quick-Slots Tray */
+.elden-dock-inner > :is(.elden-drawer, .elden-dpad-popover) {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 25;
+    box-sizing: border-box;
+    max-width: min(760px, calc(100vw - 32px));
+    max-height: 45vh;
+    overflow: auto;
+}
+
+/* Seamless Inline Quick-Slots Row */
 .elden-slots-row {
     display: flex;
     align-items: center;
     gap: 4px;
-    background: var(--er-obsidian-85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--er-gold-border);
-    border-radius: 6px;
-    padding: 4px 6px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.85), 0 0 1px 1px rgba(197, 160, 89, 0.15);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
     max-width: 100%;
     overflow-x: auto;
     box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-border-muted) transparent;
 }
 
 .elden-slots-row::-webkit-scrollbar {
     height: 3px;
 }
 .elden-slots-row::-webkit-scrollbar-thumb {
-    background: rgba(197, 160, 89, 0.3);
+    background: var(--ui-border-muted);
     border-radius: 2px;
 }
 
 @media screen and (max-width: 640px) {
     .elden-slots-row {
         flex-wrap: wrap;
-        justify-content: center;
+        justify-content: flex-start;
     }
 }
 
-/* Individual Quick Slot */
+/* Individual Quick Slot (36x36 compact dark-slate tile) */
 .elden-slot {
     position: relative;
-    width: 40px;
-    height: 40px;
-    background: radial-gradient(circle at 50% 30%, rgba(35, 36, 42, 0.9) 0%, rgba(14, 15, 18, 0.95) 100%);
-    border: 1px solid rgba(197, 160, 89, 0.3);
-    border-radius: 4px;
+    width: 36px;
+    height: 36px;
+    background: var(--ui-bg-elevated);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: background var(--ui-dur-fast) ease, transform var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, box-shadow var(--ui-dur-fast) ease;
     padding: 0;
     outline: none;
-    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     flex-shrink: 0;
 }
 
-@media screen and (max-width: 1100px) {
+@media screen and (max-width: 1024px) {
     .elden-slot {
-        width: 35px;
-        height: 35px;
+        width: 34px;
+        height: 34px;
     }
     .elden-slot-icon {
         font-size: 16px;
     }
 }
 
-@media screen and (max-width: 850px) {
+@media screen and (max-width: 768px) {
     .elden-slot {
         width: 30px;
         height: 30px;
     }
     .elden-slot-icon {
-        font-size: 13px;
+        font-size: 14px;
     }
 }
 
 .elden-slot:hover {
-    border-color: var(--er-gold-bright);
-    box-shadow: 0 0 10px rgba(197, 160, 89, 0.4), inset 0 0 4px rgba(240, 219, 153, 0.2);
-    transform: translateY(-2px);
+    background: #1e2531;
+    border-color: var(--ui-border-accent);
+    box-shadow: 0 0 0 1px rgba(196, 154, 69, 0.16);
+    transform: translateY(-1px);
 }
 
 .elden-slot:active,
 .elden-slot.elden-active {
-    transform: translateY(1px) scale(0.96);
-    border-color: #ffffff;
-    box-shadow: 0 0 14px rgba(240, 219, 153, 0.7);
+    transform: translateY(0) scale(0.97);
+    border-color: var(--ui-gold-bright);
+    box-shadow: 0 0 10px rgba(196, 154, 69, 0.35);
 }
 
 .elden-slot-icon {
-    font-size: 20px;
+    font-size: 18px;
     line-height: 1;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
 }
 
 .elden-slot.elden-toggle-slot {
-    border-style: dashed;
-    border-color: rgba(197, 160, 89, 0.5);
-    background: rgba(22, 23, 28, 0.85);
+    border-style: solid;
+    border-color: var(--ui-border-muted);
+    background: var(--ui-bg-well);
+}
+.elden-slot.elden-toggle-slot {
+    flex-direction: column;
+    gap: 1px;
+}
+.elden-slot.elden-toggle-slot .elden-slot-icon {
+    font-size: 14px;
+    line-height: 1;
+}
+.elden-slot.elden-toggle-slot .elden-slot-badge {
+    position: static;
+    font-size: 8px;
+    line-height: 1;
+    letter-spacing: 0.04em;
 }
 
 .elden-slot.elden-toggle-slot.active {
-    background: rgba(197, 160, 89, 0.2);
-    border-color: var(--er-gold-bright);
-    box-shadow: 0 0 12px rgba(197, 160, 89, 0.5);
+    background: rgba(196, 154, 69, 0.16);
+    border-color: var(--ui-border-accent);
+    box-shadow: 0 0 8px rgba(196, 154, 69, 0.28);
 }
 
-/* Secondary Grimoire Drawer - Modernized Dark Fantasy Glassmorphism */
+/* Secondary Grimoire Drawer - Unified Overlay Popover */
 .elden-drawer {
-    margin-bottom: 12px;
-    background: linear-gradient(145deg, rgba(16, 18, 26, 0.96) 0%, rgba(10, 12, 18, 0.98) 100%);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    border-radius: 10px;
-    padding: 12px 16px 14px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.92), 0 0 24px rgba(212, 175, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    max-width: 860px;
+    margin-bottom: 8px;
+    background: var(--ui-bg-overlay);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-lg);
+    padding: 12px 14px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.88);
+    transition: opacity var(--ui-dur-med) ease, transform var(--ui-dur-med) ease;
+    width: min(740px, calc(100vw - 32px));
 }
 
 .elden-drawer.hidden {
@@ -2098,18 +2302,17 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
     margin-bottom: 10px;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    border-bottom: 1px solid var(--ui-border-subtle);
 }
 
 .elden-drawer-title {
-    font-family: var(--er-font-title, 'Cinzel', serif);
+    font-family: var(--ui-font-display);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    color: #e6c587;
-    text-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+    letter-spacing: 0.08em;
+    color: var(--ui-gold-bright);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2122,75 +2325,75 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
 .elden-drawer-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .elden-drawer-hint {
-    font-family: var(--er-font-sans, system-ui, sans-serif);
-    font-size: 10.5px;
-    color: #8c897f;
-    letter-spacing: 0.02em;
+    font-family: var(--ui-font-sans);
+    font-size: 11px;
+    color: var(--ui-text-secondary);
 }
 
 .elden-drawer-close {
-    background: rgba(40, 20, 20, 0.6);
-    border: 1px solid rgba(200, 60, 60, 0.4);
-    color: #ff9999;
-    font-family: var(--er-font-sans, system-ui, sans-serif);
-    font-size: 10.5px;
+    background: var(--ui-bg-well);
+    border: 1px solid rgba(224, 108, 120, 0.45);
+    color: var(--ui-danger);
+    font-family: var(--ui-font-sans);
+    font-size: 11px;
     font-weight: 600;
-    border-radius: 4px;
+    border-radius: var(--ui-radius-sm);
     padding: 3px 8px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, color var(--ui-dur-fast) ease;
 }
 
 .elden-drawer-close:hover {
-    background: rgba(80, 25, 25, 0.85);
-    border-color: #ff5555;
-    color: #ffffff;
-    box-shadow: 0 0 8px rgba(255, 80, 80, 0.4);
+    background: rgba(224, 108, 120, 0.16);
+    border-color: var(--ui-danger);
+    color: var(--ui-text-primary);
 }
 
 .elden-drawer-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+@media (max-width: 768px) {
+    .elden-drawer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .elden-drawer-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    background: linear-gradient(180deg, rgba(30, 34, 46, 0.8) 0%, rgba(18, 20, 28, 0.9) 100%);
-    border: 1px solid rgba(212, 175, 55, 0.22);
-    border-radius: 6px;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-md);
     cursor: pointer;
-    color: #e0ded9;
-    font-family: var(--er-font-sans, system-ui, sans-serif);
+    color: var(--ui-text-primary);
+    font-family: var(--ui-font-sans);
     font-size: 12px;
     outline: none;
-    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, transform var(--ui-dur-fast) ease;
     position: relative;
     user-select: none;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .elden-drawer-item:hover {
-    background: linear-gradient(180deg, rgba(45, 50, 68, 0.92) 0%, rgba(26, 30, 42, 0.96) 100%);
-    border-color: #f0cb6b;
-    color: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65), 0 0 12px rgba(212, 175, 55, 0.3);
+    background: var(--ui-bg-elevated);
+    border-color: var(--ui-border-accent);
+    color: var(--ui-gold-bright);
+    transform: translateY(-1px);
 }
 
 .elden-drawer-item:active,
 .elden-drawer-item.elden-active {
-    transform: translateY(1px) scale(0.98);
-    background: linear-gradient(180deg, rgba(55, 62, 85, 0.95) 0%, rgba(35, 40, 56, 0.98) 100%);
-    border-color: #ffd700;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 215, 0, 0.4);
+    transform: scale(0.98);
+    border-color: var(--ui-gold-bright);
 }
 
 .elden-drawer-item .item-icon-box {
@@ -2199,18 +2402,18 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
     justify-content: center;
     width: 24px;
     height: 24px;
-    font-size: 15px;
-    border-radius: 4px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 14px;
+    border-radius: var(--ui-radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--ui-border-subtle);
     flex-shrink: 0;
 }
 
 .elden-drawer-item .item-label {
     flex: 1;
+    min-width: 0;
     text-align: left;
     font-weight: 500;
-    letter-spacing: 0.01em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2219,12 +2422,13 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
 /* 8-Directional Movement Compass Popover */
 .elden-dpad-popover {
     margin-bottom: 8px;
-    background: var(--er-obsidian-95);
+    background: var(--ui-bg-overlay);
     backdrop-filter: blur(14px);
-    border: 1px solid var(--er-gold-border);
-    border-radius: 6px;
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-md);
     padding: 8px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
 }
 
 .elden-dpad-popover.hidden {
@@ -2233,52 +2437,53 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
 
 .elden-dpad-grid {
     display: grid;
-    grid-template-columns: repeat(3, 40px);
+    grid-template-columns: repeat(3, 38px);
     gap: 4px;
 }
 
 .elden-compass-btn {
-    width: 40px;
-    height: 40px;
-    background: radial-gradient(circle, rgba(30, 32, 38, 0.9) 0%, rgba(14, 15, 18, 0.95) 100%);
-    border: 1px solid rgba(197, 160, 89, 0.25);
-    border-radius: 4px;
-    color: var(--er-gold-bright);
+    width: 38px;
+    height: 38px;
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-gold-bright);
     font-size: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     outline: none;
-    transition: all 0.12s ease;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, transform var(--ui-dur-fast) ease;
 }
 
 .elden-compass-btn:hover {
-    border-color: var(--er-gold-bright);
-    box-shadow: 0 0 10px rgba(197, 160, 89, 0.4);
-    transform: scale(1.05);
+    background: var(--ui-bg-elevated);
+    border-color: var(--ui-border-accent);
+    transform: scale(1.04);
 }
 
-/* Elden Ring Tooltip (Gold Lore Card style) */
+/* Unified HUD Tooltip */
 .elden-tooltip {
     position: fixed;
     z-index: 10000;
     pointer-events: none;
-    background: var(--er-obsidian-95);
-    backdrop-filter: blur(16px);
-    border: 1px solid var(--er-gold-border);
-    border-radius: 4px;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.9), 0 0 1px 1px rgba(197, 160, 89, 0.2);
-    padding: 8px 12px;
+    background: var(--ui-bg-overlay);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-sm);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+    padding: 8px 11px;
     box-sizing: border-box;
     max-width: min(280px, calc(100vw - 24px));
     opacity: 0;
     transform: translateY(4px);
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    transition: opacity var(--ui-dur-fast) ease, transform var(--ui-dur-fast) ease;
 }
 
 .elden-dock button:focus-visible {
-    outline: 2px solid var(--er-gold-bright);
+    outline: 2px solid var(--ui-border-accent);
     outline-offset: 1px;
 }
 
@@ -2292,83 +2497,68 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    border-bottom: 1px solid rgba(197, 160, 89, 0.25);
+    border-bottom: 1px solid var(--ui-border-subtle);
     padding-bottom: 4px;
     margin-bottom: 4px;
 }
 
 .elden-tooltip-title {
-    font-family: var(--er-font-title);
+    font-family: var(--ui-font-display);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--er-gold-bright);
+    letter-spacing: 0.04em;
+    color: var(--ui-gold-bright);
     text-transform: uppercase;
 }
 
 .elden-tooltip-body {
-    font-family: var(--er-font-sans);
-    font-size: 11px;
+    font-family: var(--ui-font-sans);
+    font-size: 11.5px;
     line-height: 1.4;
-    color: #c9c3b4;
+    color: var(--ui-text-secondary);
 }
 
-/* --- Phase 1: Player Hero HUD --- */
-:root {
-    --er-surface: rgba(16, 20, 26, 0.94);
-    --er-surface-deep: rgba(10, 13, 18, 0.96);
-    --er-brass: #c49a45;
-    --er-gold-highlight: #e5c158;
-    --er-gold-ink: #d8b462;
-    --er-brass-line: rgba(196, 154, 69, 0.35);
-    --er-brass-glow: 0 0 10px rgba(196, 154, 69, 0.25);
-    --er-font-serif: Cinzel, "Cormorant Garamond", Georgia, serif;
-    --er-emerald: #8cc6a6;
-    --er-amber: #e5b877;
-    --er-crimson: #f09999;
-}
-
+/* --- Phase 1: Player Hero HUD (Flush Rail, Zero Gold Rectangle Clutter) --- */
 .er-panel {
-    color: var(--er-text-primary);
-    background: var(--er-surface);
-    border: 1px solid var(--er-brass-line);
-    border-radius: 6px;
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), inset 0 1px var(--er-brass-line);
+    color: var(--ui-text-primary);
+    background: var(--ui-bg-rail);
+    border: 1px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-md);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
 }
 
 .er-card,
 .er-badge {
     color: inherit;
-    background: var(--er-surface-deep);
-    border: 1px solid var(--er-brass-line);
-    border-radius: 4px;
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
 }
 
 .er-badge {
     display: inline-block;
-    padding: 1px 5px;
+    padding: 1px 6px;
     font: inherit;
 }
 
 .er-meter {
     position: relative;
     display: block;
-    height: 0.55em;
+    height: 8px;
     overflow: hidden;
-    border: 1px solid var(--er-brass-line);
-    border-radius: 3px;
-    box-shadow: inset 0 1px 3px #000;
-    background: var(--er-surface-deep);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
+    background: var(--ui-bg-well);
 }
 
 .er-meter-fill {
     display: block;
     width: 0;
     height: 100%;
-    background: var(--er-meter-color, var(--er-brass));
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22),
-                inset 0 -2px 0 rgba(0, 0, 0, 0.24);
-    transition: width 180ms ease-out, background-color 220ms ease-out;
+    background: var(--er-meter-color, var(--ui-border-accent));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: width var(--ui-dur-med) ease-out, background-color var(--ui-dur-med) ease-out;
 }
 
 .er-tooltip {
@@ -2376,39 +2566,38 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
     z-index: 100;
     max-width: min(24em, calc(100vw - 16px));
     box-sizing: border-box;
-    padding: 7px 9px;
-    border: 1px solid var(--er-brass-line);
-    border-radius: 4px;
-    color: var(--er-text-primary);
-    background: var(--er-surface-deep);
-    box-shadow: var(--er-brass-glow);
-    font: 0.8125rem/1.35 var(--er-font-sans);
+    padding: 7px 10px;
+    border: 1px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text-primary);
+    background: var(--ui-bg-overlay);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
+    font: 12px/1.35 var(--ui-font-sans);
     pointer-events: none;
 }
 
-#right_column {
-    max-height: calc(100vh - 3rem);
-    overflow: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--er-brass-line) transparent;
-}
-
-#stats {
+#stats,
+#right_column #stats {
     position: static;
     display: grid;
-    gap: 0.5em;
+    gap: 8px;
     box-sizing: border-box;
-    padding: 0.65em;
-    margin: 4px;
+    padding: 10px 12px;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--ui-border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
     line-height: 1.3;
-    font-family: var(--stat-font, var(--er-font-sans));
+    font-family: var(--ui-font-sans);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
 
-/* Keep the existing inventory canvas scrollable in a narrow sidebar. */
+/* Keep the existing inventory canvas scrollable if shown in sidebar. */
 #right_column #tiles_tab_panel {
-    width: calc(100% - 8px) !important;
+    width: 100% !important;
     min-width: 0 !important;
     overflow-x: auto !important;
 }
@@ -2425,40 +2614,68 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
 
 #hero_crest {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.5em;
-    padding-bottom: 0.5em;
-    border-bottom: 1px solid var(--er-brass-line);
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ui-border-subtle);
 }
 
 #hero_portrait {
-    width: 40px;
-    height: 40px;
-    flex: none;
-    border-color: var(--er-brass);
-    background: radial-gradient(ellipse at 50% 85%, #383125, #10141a 78%);
-    box-shadow: var(--er-brass-glow);
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border: 1px solid var(--ui-border-accent);
+    border-radius: var(--ui-radius-md);
+    background: radial-gradient(ellipse at 50% 85%, #24211b, var(--ui-bg-well) 78%);
+    box-shadow: 0 0 12px rgba(196, 154, 69, 0.22);
     image-rendering: pixelated;
 }
 
-.hero_identity { flex: 1 1 8em; min-width: 0; }
+.hero_identity { flex: 1 1 auto; min-width: 0; }
 #stats_titleline {
     margin: 0;
-    color: var(--er-gold-highlight);
-    font: 700 1.25em/1.15 var(--er-font-serif);
+    color: var(--ui-gold-bright);
+    font: 700 17px/1.15 var(--ui-font-display);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-#stats_species_god { color: var(--er-text-primary); font-size: 0.9em; }
-#hero_devotion { display: flex; flex-wrap: wrap; gap: 0 0.45em; font-size: 0.85em; }
-#stats_piety, #stats_gozag_gold { color: var(--er-gold-ink); }
-#stats_piety.penance { color: var(--er-crimson); }
+#stats_species_god {
+    color: var(--ui-text-secondary);
+    font-size: 12px;
+    line-height: 1.25;
+    margin-top: 2px;
+}
+#hero_devotion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    margin-top: 2px;
+    font-size: 11.5px;
+}
+#stats_piety, #stats_gozag_gold { color: var(--ui-gold); }
+#stats_piety.penance { color: var(--ui-danger); }
 
-#hero_meters,
+#hero_meters {
+    display: grid;
+    gap: 7px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ui-border-subtle);
+    min-width: 0;
+}
+
 #hero_deck,
 #hero_armament {
     display: grid;
-    gap: 0.3em;
+    gap: 5px;
     min-width: 0;
+}
+
+#hero_armament {
+    padding-top: 6px;
+    border-top: 1px solid var(--ui-border-subtle);
 }
 
 .hero_readout {
@@ -2466,133 +2683,271 @@ body:has(#arcane_hotbar:not([hidden])) #chat_input {
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    gap: 0 0.3em;
+    gap: 0 6px;
 }
 
-.hero_gauge { display: grid; gap: 2px; }
+#stats_hpline .hero_readout > span:last-child,
+#stats_mpline .hero_readout > span:last-child {
+    font-family: var(--ui-font-mono);
+    font-size: 14.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text-primary);
+}
+
+.hero_gauge { display: grid; gap: 3px; }
 .stats_caption {
-    color: var(--er-gold-ink);
-    font: 600 0.84em/1.3 var(--er-font-serif);
+    color: var(--ui-text-secondary);
+    font: 600 11px/1.2 var(--ui-font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
-#stats_hpline { --er-meter-color: #478867; }
-#stats_hpline[data-health="injured"] { --er-meter-color: #b88342; }
-#stats_hpline[data-health="critical"] { --er-meter-color: #be5260; }
-#stats_mpline { --er-meter-color: #4f79b7; }
+#stats_hpline { --er-meter-color: var(--ui-hp); }
+#stats_hpline[data-health="injured"] { --er-meter-color: var(--ui-hp-warn); }
+#stats_hpline[data-health="injured"] .stats_caption { color: var(--ui-amber); }
+#stats_hpline[data-health="critical"] { --er-meter-color: var(--ui-hp-crit); }
+#stats_hpline[data-health="critical"] .stats_caption { color: var(--ui-danger); }
+#hero_health_state {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 0 5px;
+    border-radius: var(--ui-radius-sm);
+    font: 700 9.5px/1.35 var(--ui-font-sans);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+#hero_health_state[hidden] { display: none; }
+#stats_hpline[data-health="injured"] #hero_health_state {
+    color: var(--ui-amber);
+    background: rgba(212, 163, 89, 0.14);
+    border: 1px solid rgba(212, 163, 89, 0.35);
+}
+#stats_hpline[data-health="critical"] #hero_health_state {
+    color: #ffdce0;
+    background: rgba(191, 75, 89, 0.28);
+    border: 1px solid rgba(224, 108, 120, 0.55);
+}
+#stats_mpline { --er-meter-color: var(--ui-mp); }
 #stats_hp_bar_poison {
     position: absolute;
     top: 0;
     height: 100%;
     background: repeating-linear-gradient(135deg, #d2a75f 0 3px, #7e5733 3px 6px);
-    transition: left 180ms ease-out, width 180ms ease-out;
+    transition: left var(--ui-dur-med) ease-out, width var(--ui-dur-med) ease-out;
 }
 #stats_hpline[data-health="critical"] .er-meter {
-    border-color: var(--er-crimson);
-    animation: hero-danger 1.8s ease-out 3;
+    border-color: var(--ui-danger);
+    animation: hero-danger 1.8s ease-out infinite;
 }
 @keyframes hero-danger {
-    50% { box-shadow: 0 0 8px rgba(240, 153, 153, 0.55); }
+    50% { box-shadow: 0 0 8px rgba(224, 108, 120, 0.55); }
 }
 
 #hero_poison_preview {
-    color: var(--er-amber);
-    font-size: 0.8em;
+    color: var(--ui-amber);
+    font-size: 11px;
+    font-family: var(--ui-font-mono);
     text-align: right;
 }
 
 .hero_stat_grid, .hero_progress_grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.25em;
+    gap: 4px;
 }
-.hero_stat { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.25em; }
-.hero_stat, .hero_progress_grid > .er-card { padding: 1px 0.32em; }
+.hero_stat {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px;
+}
+.hero_stat,
+.hero_progress_grid > .er-card {
+    padding: 4px 7px;
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    box-shadow: none;
+}
+.hero_stat > span:last-child,
+.hero_progress_grid .hero_readout {
+    font-family: var(--ui-font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text-primary);
+}
 .hero_progress_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.hero_progress_grid .er-meter { height: 0.28em; }
-#stats_noise[data-noise="Quiet"] { --er-meter-color: #729780; }
-#stats_noise[data-noise="Very loud"] { --er-meter-color: #b96d61; }
+.hero_progress_grid .er-meter {
+    height: 4px;
+    margin-top: 2px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: none;
+}
+#stats_noise[data-noise="Quiet"] { --er-meter-color: #608a72; }
+#stats_noise[data-noise="Very loud"] { --er-meter-color: #bf5a5a; }
 
 .hero_badges {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25em;
-    font-size: 0.84em;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+}
+
+#hero_deck .er-badge {
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    color: var(--ui-text-secondary);
+    font-family: var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+    padding: 2px 6px;
 }
 
 .hero_equipment {
     display: flex;
     align-items: center;
-    gap: 0.45em;
+    gap: 8px;
     min-width: 0;
     width: 100%;
-    padding: 2px 0.4em;
+    padding: 5px 8px;
     text-align: left;
     font: inherit;
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text-primary);
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, box-shadow var(--ui-dur-fast) ease;
+}
+.hero_equipment:disabled {
+    opacity: 0.65;
+    cursor: default;
 }
 .hero_equipment:not(:disabled) { cursor: pointer; }
 .hero_equipment:not(:disabled):hover,
-.hero_equipment:focus-visible,
+.hero_equipment:not(:disabled):focus-visible,
 .hero_status:focus-visible {
-    border-color: var(--er-gold-highlight);
+    background: var(--ui-bg-elevated);
+    border-color: var(--ui-border-accent);
     outline: none;
-    box-shadow: var(--er-brass-glow);
+    box-shadow: 0 0 0 1px rgba(196, 154, 69, 0.16);
 }
 .hero_equipment canvas {
-    flex: 0 0 auto;
+    flex: 0 0 28px;
     width: 28px;
     height: 28px;
     image-rendering: pixelated;
 }
 .hero_equipment_copy { min-width: 0; flex: 1; }
-.hero_equipment_copy > span { display: block; }
-#game #stats_quiver .fg8 { color: var(--er-text-secondary); }
+.hero_equipment_copy > span {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.hero_equipment_copy > span:last-child {
+    font-size: 12.5px;
+    font-weight: 500;
+}
+#game #stats_quiver .fg8 { color: var(--ui-text-secondary); }
 .hero_equipment_details {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.2em;
-    max-width: 38%;
-    color: var(--er-gold-ink);
-    font-size: 0.8em;
+    gap: 3px;
+    max-width: 40%;
+    font-size: 10.5px;
+}
+.hero_equipment_details .er-badge {
+    background: rgba(196, 154, 69, 0.10);
+    border-color: var(--ui-border-muted);
+    color: var(--ui-gold);
+    font-family: var(--ui-font-mono);
+    padding: 1px 5px;
 }
 .hero_equipment_details:empty { display: none; }
 
-#stats .boosted_stat, #stats .boosted_defense { color: var(--er-emerald); }
+#stats .boosted_stat, #stats .boosted_defense { color: var(--ui-emerald); }
 #stats .degenerated_stat, #stats .zero_stat,
-#stats .degenerated_defense { color: var(--er-crimson); }
+#stats .degenerated_defense { color: var(--ui-danger); }
 
-.hero_status[data-severity="beneficial"] { color: var(--er-emerald); }
-.hero_status[data-severity="warning"] { color: var(--er-amber); }
-.hero_status[data-severity="danger"] { color: var(--er-crimson); }
+.hero_status {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+}
+.hero_status[data-severity="beneficial"] {
+    color: var(--ui-emerald);
+    border-color: rgba(104, 184, 142, 0.32);
+}
+.hero_status[data-severity="warning"] {
+    color: var(--ui-amber);
+    border-color: rgba(212, 163, 89, 0.35);
+}
+.hero_status[data-severity="danger"] {
+    color: var(--ui-danger);
+    border-color: rgba(224, 108, 120, 0.42);
+}
 button.hero_status { cursor: help; }
 
-@media (max-width: 639px) {
-    #stats { margin: 2px; padding: 0.35em; font-size: 0.75rem; }
-    #hero_portrait { width: 34px; height: 34px; }
-    .hero_stat_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .hero_progress_grid { grid-template-columns: minmax(0, 1fr); }
-    .hero_equipment { flex-wrap: wrap; }
-    .hero_equipment_details { max-width: 100%; }
+/* Chat aligned to bottom-right within sidebar footprint */
+#chat {
+    bottom: 6px;
+    right: 10px;
+    width: calc(var(--ui-sidebar-width, 320px) - 20px);
+    max-width: calc(var(--ui-sidebar-width, 320px) - 20px);
+    box-sizing: border-box;
+    padding: 5px 8px;
+    background: var(--ui-bg-rail);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-md);
+    color: var(--ui-text-secondary);
+    font: 12px/1.35 var(--ui-font-sans);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .er-meter-fill, #stats_hp_bar_poison { transition: none; }
-    #stats_hpline[data-health="critical"] .er-meter { animation: none; }
+#chat_hidden {
+    bottom: 6px;
+    right: 10px;
+    width: auto;
+    min-width: 24px;
+    box-sizing: border-box;
+    padding: 4px 7px;
+    background: var(--ui-bg-rail);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text-secondary);
+    font: 600 12px/1.2 var(--ui-font-mono);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+#chat_input {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text-primary);
+    font: 12px/1.3 var(--ui-font-sans);
+    padding: 3px 6px;
 }
 
 /* ==========================================================================
    3. Minimap & Messages Integration
    ========================================================================== */
 #messages {
-    background: rgba(8, 9, 12, 0.75) !important;
-    backdrop-filter: blur(10px) !important;
-    border-bottom: 1px solid rgba(197, 160, 89, 0.2) !important;
-    color: #d1cbbe !important;
-    font-family: var(--er-font-mono) !important;
-    font-size: 12px !important;
-    line-height: 1.35 !important;
-    padding: 6px 12px !important;
+    background: transparent;
+    border: 0;
+    color: var(--ui-text-primary);
+    font-family: var(--ui-font-mono);
+    font-size: 12px;
+    line-height: 1.38;
+    padding: 2px 0;
 }
 
 /* Prompt and warning highlights */
@@ -2728,8 +3083,10 @@ button.hero_status { cursor: help; }
 
 .inv-header-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 8px 12px;
     width: 100%;
 }
 
@@ -2762,12 +3119,16 @@ button.hero_status { cursor: help; }
     border-radius: 4px;
     padding: 2px 8px;
     letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .inv-header-actions {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .inv-action-btn {
@@ -3979,6 +4340,11 @@ button.hero_status { cursor: help; }
 /* ==========================================================================
    AUTHENTIC DCSS TILES TAB & INVENTORY GRID PANEL (Image 1 & Image 2)
    ========================================================================== */
+#tiles_tab_panel[hidden],
+#right_column #tiles_tab_panel[hidden] {
+    display: none !important;
+}
+
 #tiles_tab_panel,
 .dcss-tiles-panel {
     display: flex !important;
@@ -4028,12 +4394,15 @@ button.hero_status { cursor: help; }
 }
 
 .menu_inventory .menu_title {
-    width: 416px !important;
+    width: 100% !important;
+    min-width: 416px;
     margin: 0 auto 6px auto !important;
+    box-sizing: border-box !important;
 }
 
 .menu_inventory .inv-header-bar {
-    width: 416px !important;
+    width: 100% !important;
+    min-width: 416px;
     box-sizing: border-box !important;
 }
 
@@ -5720,12 +6089,13 @@ button.hero_status { cursor: help; }
     flex: 0 0 auto;
     box-sizing: border-box;
     min-inline-size: 1.25em;
-    padding: 0.05em 0.32em;
-    border: 1px solid rgba(196, 154, 69, 0.4);
+    padding: 0.05em 0.34em;
+    border: 1px solid var(--ui-border-muted);
     border-radius: 3px;
-    background: rgba(16, 17, 22, 0.9);
-    color: #e5c158;
-    font: 600 11px/1.2 ui-monospace, Consolas, monospace;
+    background: rgba(11, 13, 18, 0.92);
+    color: var(--ui-gold);
+    font: 600 10.5px/1.2 var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
     letter-spacing: normal;
     text-transform: none;
     vertical-align: middle;
@@ -5736,12 +6106,12 @@ button:hover > .keybind-badge,
 button:focus-visible > .keybind-badge,
 [data-hotkey]:hover > .keybind-badge,
 .cc-card.selected > .keybind-badge {
-    border-color: #c49a45;
-    color: #fff0bf;
+    border-color: var(--ui-border-accent);
+    color: var(--ui-gold-bright);
 }
 
 button:focus-visible:has(> .keybind-badge) {
-    outline: 2px solid #e5c158;
+    outline: 2px solid var(--ui-border-accent);
     outline-offset: 2px;
 }
 
@@ -5759,8 +6129,10 @@ button:focus-visible:has(> .keybind-badge) {
 }
 
 .elden-slot-badge {
-    color: #e5c158;
+    color: var(--ui-gold);
+    font-family: var(--ui-font-mono);
     font-size: 9px;
+    font-weight: 600;
 }
 
 .elden-slot canvas.elden-slot-icon {
@@ -5777,7 +6149,7 @@ button:focus-visible:has(> .keybind-badge) {
     display: inline;
     padding: 0;
     font: inherit;
-    outline: 1px solid rgba(196, 154, 69, 0.4);
+    outline: 1px solid var(--ui-border-muted);
     outline-offset: 1px;
     border: 0;
 }
@@ -5834,21 +6206,22 @@ button:focus-visible:has(> .keybind-badge) {
     position: absolute;
     inset-inline: 0;
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: center;
+    gap: 11px;
     box-sizing: border-box;
-    padding: 10px 12px;
-    border: 1px solid #c49a45;
-    border-radius: 8px;
-    background: rgba(16, 20, 26, .92);
+    padding: 9px 12px;
+    border: 1px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-bg-overlay);
     backdrop-filter: blur(14px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, .6), 0 0 10px rgba(196, 154, 69, .2);
-    color: #eee8dc;
-    font: 13px/1.35 var(--er-font-sans);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
+    color: var(--ui-text-primary);
+    font: 12.5px/1.35 var(--ui-font-sans);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-5px);
-    transition: opacity 140ms ease, transform 140ms ease, visibility 140ms;
+    transition: opacity var(--ui-dur-fast) ease, transform var(--ui-dur-fast) ease, visibility var(--ui-dur-fast);
 }
 
 .er-examine-card.is-active {
@@ -5864,19 +6237,19 @@ button:focus-visible:has(> .keybind-badge) {
 }
 
 .er-examine-avatar-box {
-    flex: 0 0 48px;
-    height: 48px;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
     display: grid;
     place-items: center;
     overflow: hidden;
-    border: 1px solid rgba(196, 154, 69, .55);
-    border-radius: 5px;
-    background: #0a0d12;
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-bg-well);
 }
 
 .er-examine-avatar-box canvas {
     image-rendering: pixelated;
-    transform: scale(1.375);
 }
 
 .er-examine-body {
@@ -5886,9 +6259,10 @@ button:focus-visible:has(> .keybind-badge) {
 }
 
 .er-examine-name {
-    color: #f6e6bd;
-    font: 600 clamp(16px, 3vw, 20px)/1.15 var(--er-font-serif, Cinzel, Georgia, serif);
-    margin-block: 4px;
+    color: var(--ui-gold-bright);
+    font: 700 15px/1.2 var(--ui-font-display);
+    letter-spacing: 0.03em;
+    margin-block: 2px 3px;
 }
 
 .er-examine-labels, .er-examine-props {
@@ -5900,27 +6274,29 @@ button:focus-visible:has(> .keybind-badge) {
 .er-examine-category, .er-examine-badge {
     border: 1px solid currentColor;
     border-radius: 3px;
-    padding: 1px 5px;
-    font-size: 10px;
+    padding: 1px 6px;
+    font-family: var(--ui-font-sans);
+    font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: .06em;
+    line-height: 1.2;
+    letter-spacing: .05em;
     text-transform: uppercase;
 }
 
 .er-examine-category, .er-examine-badge[data-tone="unique"],
 .er-examine-badge[data-tone="runed"] {
-    color: #e8c580;
+    color: var(--ui-gold);
 }
 
-.er-examine-badge { color: #c6ced7; }
+.er-examine-badge { color: var(--ui-text-secondary); }
 .er-examine-badge[data-tone="dangerous"],
 .er-examine-badge[data-tone="hostile"],
-.er-examine-badge[data-tone="cursed"] { color: #ff8c9b; }
+.er-examine-badge[data-tone="cursed"] { color: var(--ui-danger); }
 .er-examine-badge[data-tone="friendly"],
-.er-examine-badge[data-tone="open"] { color: #9ad494; }
-.er-examine-badge[data-tone="neutral"] { color: #a5cbf5; }
+.er-examine-badge[data-tone="open"] { color: var(--ui-emerald); }
+.er-examine-badge[data-tone="neutral"] { color: #9ec0f2; }
 .er-examine-badge[data-tone="hazard"],
-.er-examine-badge[data-tone="locked"] { color: #ffc18d; }
+.er-examine-badge[data-tone="locked"] { color: var(--ui-amber); }
 
 .er-examine-badge:empty, .er-examine-props:empty, .er-examine-desc:empty,
 .er-examine-health[hidden] { display: none; }
@@ -5929,7 +6305,9 @@ button:focus-visible:has(> .keybind-badge) {
     display: flex;
     gap: 8px;
     align-items: center;
-    color: #e5d7be;
+    color: var(--ui-text-primary);
+    font-family: var(--ui-font-mono);
+    font-size: 11px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -5937,28 +6315,33 @@ button:focus-visible:has(> .keybind-badge) {
     flex: 1;
     height: 5px;
     overflow: hidden;
-    background: #343239;
-    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 .er-examine-health-fill {
     height: 100%;
-    transition: width 140ms ease;
+    border-radius: 3px;
+    transition: width var(--ui-dur-fast) ease;
 }
 
-.er-examine-props { margin: 5px 0 0; }
+.er-examine-props { margin: 4px 0 0; }
 .er-examine-props > div {
     display: flex;
     gap: 5px;
-    padding: 2px 5px;
+    padding: 2px 6px;
     border-radius: 3px;
-    background: rgba(225, 208, 164, .09);
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    font-size: 11px;
 }
-.er-examine-props dt { color: #e2c483; }
-.er-examine-props dd { margin: 0; }
+.er-examine-props dt { color: var(--ui-gold); }
+.er-examine-props dd { margin: 0; color: var(--ui-text-primary); }
 .er-examine-desc {
-    margin: 6px 0 0;
-    color: #dbd3c6;
+    margin: 5px 0 0;
+    color: var(--ui-text-secondary);
+    font-size: 12px;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
@@ -5969,15 +6352,26 @@ button:focus-visible:has(> .keybind-badge) {
     .er-examine-card { gap: 8px; padding: 8px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .er-examine-card, .er-examine-health-fill { transition: none; }
+/* --- Phase 2: Compact Tactical Chronicle, Minimap & Sidebar Footer --- */
+#message_pane {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 4px 10px 6px;
 }
 
-/* --- Phase 2: Tactical Chronicle & Cartographer Minimap --- */
-#message_pane, #minimap_block, #minimap_tooltip {
-    background: rgba(16, 20, 26, 0.94);
-    border: 1px solid #c49a45;
-    border-radius: 6px;
+#minimap_tooltip {
+    background: var(--ui-bg-overlay);
+    border: 1px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text-primary);
+    font: 11.5px/1.3 var(--ui-font-sans);
+    padding: 5px 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78);
+}
+
+#chronicle_controls {
+    min-height: 26px;
 }
 
 .chronicle-bar {
@@ -5987,28 +6381,33 @@ button:focus-visible:has(> .keybind-badge) {
     white-space: nowrap;
     overflow-x: auto;
     scrollbar-width: thin;
-    padding-block: 2px 4px;
+    padding-block: 0 4px;
 }
 
-#chronicle_controls button, #chronicle_search {
-    font: 600 12px/1.25 var(--er-font-sans, system-ui, sans-serif);
-    color: #e5d6b7;
-    background: #1c2027;
-    border: 1px solid #695331;
-    border-radius: 5px;
-    padding: 4px 7px;
+#chronicle_controls button,
+#chronicle_search {
+    font: 500 11.5px/1.2 var(--ui-font-sans);
+    color: var(--ui-text-secondary);
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    padding: 3px 8px;
 }
 
-#chronicle_controls button { cursor: pointer; }
+#chronicle_controls button {
+    cursor: pointer;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, color var(--ui-dur-fast) ease;
+}
 
 #chronicle_controls button[aria-pressed="true"],
 #chronicle_controls button[aria-expanded="true"],
 #chronicle_controls button:hover,
 #chronicle_controls :focus-visible,
 .minimap-landmark:focus-visible {
-    border-color: #c49a45;
-    color: #ffdf91;
-    background: #382e20;
+    border-color: var(--ui-border-accent);
+    color: var(--ui-gold-bright);
+    background: rgba(196, 154, 69, 0.14);
+    outline: none;
 }
 
 #chronicle_toggle { margin-inline-start: auto; }
@@ -6017,16 +6416,29 @@ button:focus-visible:has(> .keybind-badge) {
 #chronicle_toggle[aria-expanded="true"]::after { content: " ▴"; }
 
 #chronicle_unread {
-    background: #782b3e;
-    color: #ffe8ed;
+    background: rgba(224, 108, 120, 0.22);
+    border: 1px solid rgba(224, 108, 120, 0.45);
+    color: #ffdce0;
     border-radius: 10px;
     padding: 0 4px;
+    font-size: 10px;
+    font-weight: 700;
 }
 
 #chronicle_search_row { padding-bottom: 4px; }
-#chronicle_search { width: 100%; box-sizing: border-box; }
+#chronicle_search {
+    width: 100%;
+    box-sizing: border-box;
+    color: var(--ui-text-primary);
+}
 
-#messages_container { overflow-y: auto; scrollbar-width: thin; overflow-anchor: none; }
+#messages_container {
+    min-height: 54px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-border-muted) transparent;
+    overflow-anchor: none;
+}
 #messages .chronicle-filtered { display: none; }
 #messages .chronicle-filtered:has(input, #text_cursor),
 #message_pane.chronicle-prompt #messages .game_message:last-child {
@@ -6034,11 +6446,12 @@ button:focus-visible:has(> .keybind-badge) {
 }
 
 #messages .message-recovery {
-    border-color: #50c999;
-    background: rgba(40, 145, 109, 0.15);
+    border-color: var(--ui-emerald);
+    background: rgba(104, 184, 142, 0.12);
+    color: #b7e5cc;
 }
 
-.chronicle-expanded #messages_container { animation: chronicle-open 170ms ease-out; }
+.chronicle-expanded #messages_container { animation: chronicle-open 160ms ease-out; }
 
 @keyframes chronicle-open {
     from { clip-path: inset(0 0 65% 0); }
@@ -6047,24 +6460,73 @@ button:focus-visible:has(> .keybind-badge) {
 
 #minimap_block {
     box-sizing: border-box;
-    display: table;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
     max-width: 100%;
-    padding: 4px;
-    box-shadow: inset 0 0 0 2px #131315, inset 0 0 0 3px #645233;
+    margin: 0;
+    padding: 8px 12px;
+    border: 0;
+    border-top: 1px solid var(--ui-border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
 }
 
 .cartographer-header {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: 4px;
-    padding: 3px 4px;
-    font: 700 12px/1.3 Cinzel, Georgia, serif;
-    color: #e5ca8c;
+    gap: 8px;
+    padding: 0;
+    font: 600 11.5px/1.2 var(--ui-font-display);
+    letter-spacing: 0.04em;
+    color: var(--ui-gold);
 }
 
-.cartographer-north { white-space: nowrap; }
+.cartographer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
 
-#minimap_surface { position: relative; margin-inline: auto; }
+.cartographer-north {
+    white-space: nowrap;
+    font: 600 10.5px/1 var(--ui-font-mono);
+    color: var(--ui-text-secondary);
+}
+
+.ui-micro-btn,
+#minimap_expand_btn {
+    padding: 2px 7px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    color: var(--ui-text-secondary);
+    font: 600 10.5px/1.2 var(--ui-font-sans);
+    cursor: pointer;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, color var(--ui-dur-fast) ease;
+}
+
+.ui-micro-btn:hover,
+.ui-micro-btn:focus-visible,
+#minimap_expand_btn:hover,
+#minimap_expand_btn:focus-visible {
+    background: var(--ui-bg-elevated);
+    border-color: var(--ui-border-accent);
+    color: var(--ui-gold-bright);
+    outline: none;
+}
+
+#minimap_surface {
+    position: relative;
+    margin-inline: auto;
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    overflow: hidden;
+    background: #050608;
+}
 
 #minimap_landmarks {
     position: absolute;
@@ -6078,14 +6540,14 @@ button:focus-visible:has(> .keybind-badge) {
     transform: translate(-50%, -50%);
     pointer-events: auto;
     cursor: pointer;
-    color: #ffdd85;
-    background: #19181e;
+    color: var(--ui-gold-bright);
+    background: var(--ui-bg-void);
     border: 1px solid currentColor;
     border-radius: 3px;
-    font: bold 9px/9px monospace;
+    font: 700 9px/10px var(--ui-font-mono);
     padding: 0;
-    width: 11px;
-    height: 11px;
+    width: 12px;
+    height: 12px;
     touch-action: manipulation;
 }
 
@@ -6097,18 +6559,168 @@ button:focus-visible:has(> .keybind-badge) {
 
 #minimap_tooltip {
     position: fixed;
-    z-index: 10;
+    z-index: 100;
     pointer-events: none;
     max-width: calc(100vw - 8px);
 }
 
+#sidebar_footer,
+.ui-sidebar-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: auto;
+    padding: 8px 12px 10px;
+    border-top: 1px solid var(--ui-border-subtle);
+    background: rgba(11, 13, 18, 0.55);
+}
+
+#sidebar_footer button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-subtle);
+    color: var(--ui-text-secondary);
+    font: 500 11px/1.2 var(--ui-font-sans);
+    cursor: pointer;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, color var(--ui-dur-fast) ease;
+}
+
+#sidebar_footer button:hover,
+#sidebar_footer button:focus-visible {
+    background: var(--ui-bg-elevated);
+    border-color: var(--ui-border-accent);
+    color: var(--ui-gold-bright);
+    outline: none;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (1920x1080 -> 1280x720 -> < 960px -> < 640px)
+   ========================================================================== */
+@media (max-height: 760px) {
+    #stats,
+    #right_column #stats {
+        gap: 6px;
+        padding: 8px 10px;
+    }
+
+    #hero_crest {
+        padding-bottom: 6px;
+        gap: 8px;
+    }
+
+    #hero_portrait {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+    }
+
+    #hero_meters {
+        gap: 5px;
+        padding-bottom: 6px;
+    }
+
+    .hero_equipment {
+        padding: 4px 7px;
+    }
+
+    #minimap_block {
+        padding: 6px 10px;
+        gap: 4px;
+    }
+
+    #action_dock_row {
+        padding: 4px 8px;
+    }
+
+    #message_pane {
+        padding: 3px 8px 4px;
+    }
+
+    #messages_container {
+        min-height: 48px;
+    }
+}
+
+@media (max-width: 1024px) {
+    #right_column {
+        width: clamp(248px, 28vw, 296px);
+    }
+
+    #chat {
+        width: calc(clamp(248px, 28vw, 296px) - 20px);
+        max-width: calc(clamp(248px, 28vw, 296px) - 20px);
+    }
+}
+
+@media (max-width: 768px) {
+    #right_column {
+        width: clamp(224px, 34vw, 260px);
+        padding-bottom: 34px;
+    }
+
+    #chat {
+        width: calc(clamp(224px, 34vw, 260px) - 16px);
+        max-width: calc(clamp(224px, 34vw, 260px) - 16px);
+        right: 8px;
+    }
+
+    #chat_hidden {
+        right: 8px;
+    }
+}
+
 @media (max-width: 639px) {
+    #stats,
+    #right_column #stats {
+        padding: 8px;
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    #hero_portrait { width: 34px; height: 34px; flex: 0 0 34px; }
+    #stats_titleline { font-size: 15px; }
+    .hero_stat_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero_progress_grid { grid-template-columns: minmax(0, 1fr); }
+    .hero_equipment { flex-wrap: wrap; }
+    .hero_equipment_details { max-width: 100%; }
+
     .chronicle-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #chronicle_controls button { font-size: 11px; padding-inline: 2px; white-space: normal; }
+    #chronicle_controls button { font-size: 11px; padding-inline: 3px; white-space: normal; }
     #chronicle_toggle { margin-inline-start: 0; }
     .cartographer-header { font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .chronicle-expanded #messages_container { animation: none; }
+    .er-meter-fill,
+    #stats_hp_bar_poison,
+    .er-examine-card,
+    .er-examine-health-fill,
+    .elden-slot,
+    .arcane-slot,
+    .arcane-memorise,
+    .hero_equipment,
+    .elden-drawer,
+    .elden-drawer-item,
+    .elden-compass-btn,
+    .elden-tooltip,
+    #top_target_card,
+    .er-target-hp-fill,
+    #chronicle_controls button,
+    #minimap_expand_btn,
+    .ui-micro-btn,
+    #sidebar_footer button {
+        transition: none !important;
+    }
+
+    #stats_hpline[data-health="critical"] .er-meter,
+    #top_target_card,
+    #top_target_card.mon-unique,
+    .chronicle-expanded #messages_container {
+        animation: none !important;
+    }
 }

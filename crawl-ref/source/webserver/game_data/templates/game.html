@@ -1,8 +1,7 @@
 <script>
   require.config({
     paths: {
-      "game-{{ version }}": "/gamedata/{{ version }}",
-      "tiles_tab_panel": "/gamedata/{{ version }}/tiles_tab_panel"
+      "game-{{ version }}": "/gamedata/{{ version }}"
     },
   });
   require(["jquery", "client"], function ($, client) {
@@ -12,19 +11,6 @@
       $(document).trigger("game_preinit");
       $(document).trigger("game_init");
       client.uninhibit_messages();
-
-      // Initialize Desktop Tiles Tab & Inventory Panel
-      try {
-        require(["game-{{ version }}/tiles_tab_panel"], function (ttp) {
-          if (ttp && ttp.init) {
-            ttp.init("#tiles_tab_panel");
-          }
-        }, function (err) {
-          console.warn("Tiles Tab Panel require error:", err);
-        });
-      } catch (e) {
-        console.warn("Tiles Tab Panel init error:", e);
-      }
     }, function (err) {
       console.error("Game core load error:", err);
       client.uninhibit_messages();
@@ -47,77 +33,81 @@
 
 <div id="crt" style="display: none"></div>
 
-<div id="normal" style="display: none">
-  <section id="empty_grimoire" aria-labelledby="empty_grimoire_title" hidden>
-    <h2 id="empty_grimoire_title">Grimoire</h2>
-    <p role="status">No spells memorised.</p>
-    <div class="empty-grimoire-actions">
-      <button type="button" class="empty-grimoire-memorise">Memorise a spell <kbd class="keybind-badge">M</kbd></button>
-      <button type="button" class="empty-grimoire-close">Close <kbd class="keybind-badge">Esc</kbd></button>
-    </div>
-  </section>
-  <div id="monster_hud">
-    <details id="monster_roster" hidden>
-      <summary>Nearby monsters</summary>
-      <div id="monster_list"></div>
-    </details>
-  </div>
-  <div id="left_column">
-    <canvas id="dungeon"></canvas>
-    <div id="aim_marker" hidden><span></span></div>
-    <div id="mobile_input" style="display: none">
-      <input
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        type="text"
-        placeholder="Tap here for keyboard input"
-      />
-    </div>
-    <canvas
-      id="action-panel"
-      class="action-panel hidden"
-      style="display: none"
-    ></canvas>
-    <div id="action_dock_row">
-      <div id="arcane_hotbar" hidden>
-        <section id="arcane_dock" aria-labelledby="arcane_dock_title">
-          <h2 id="arcane_dock_title">Arcane Dock</h2>
-          <div class="arcane-slots"></div>
-        </section>
-        <section id="talent_bar" aria-labelledby="talent_bar_title" hidden>
-          <h2 id="talent_bar_title">Talent Bar</h2>
-          <div class="arcane-slots"></div>
-        </section>
+<div id="normal" class="ui-shell" style="display: none">
+  <div id="left_column" class="ui-main-stage">
+    <div id="dungeon_stage" class="ui-dungeon-viewport">
+      <div id="monster_hud">
+        <details id="monster_roster" hidden>
+          <summary>Nearby monsters</summary>
+          <div id="monster_list"></div>
+        </details>
       </div>
-    </div>
-    <div id="message_pane">
-      <div id="chronicle_controls">
-        <div class="chronicle-bar" role="group" aria-label="Tactical chronicle">
-          <button type="button" data-channel="all" aria-pressed="true">All</button>
-          <button type="button" data-channel="combat" aria-pressed="false">Combat</button>
-          <button type="button" data-channel="alerts" aria-pressed="false">Alerts &amp; Danger
-            <span id="chronicle_unread" aria-label="Unread alerts" hidden></span>
-          </button>
-          <button type="button" data-channel="story" aria-pressed="false">Story &amp; Discoveries</button>
-          <button type="button" id="chronicle_toggle" aria-controls="chronicle_search_row messages_container" aria-expanded="false">Chronicle</button>
-          <button type="button" id="chronicle_latest" hidden>Jump to Latest</button>
+      <canvas id="dungeon"></canvas>
+      <div id="aim_marker" hidden><span></span></div>
+      <div id="mobile_input" style="display: none; position: absolute; left: 0">
+        <input
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          type="text"
+          placeholder="Tap here for keyboard input"
+        />
+      </div>
+      <canvas
+        id="action-panel"
+        class="action-panel hidden"
+        style="display: none"
+      ></canvas>
+      <section id="empty_grimoire" aria-labelledby="empty_grimoire_title" hidden>
+        <h2 id="empty_grimoire_title">Grimoire</h2>
+        <p role="status">No spells memorised.</p>
+        <div class="empty-grimoire-actions">
+          <button type="button" class="empty-grimoire-memorise">Memorise a spell <kbd class="keybind-badge">M</kbd></button>
+          <button type="button" class="empty-grimoire-close">Close <kbd class="keybind-badge">Esc</kbd></button>
         </div>
-        <div id="chronicle_search_row" hidden>
-          <input id="chronicle_search" type="search" aria-label="Search chronicle" placeholder="Search chronicle" autocomplete="off">
+      </section>
+    </div>
+    <footer id="bottom_deck" class="ui-bottom-deck">
+      <div id="action_dock_row" class="ui-command-bar">
+        <div id="arcane_hotbar" class="ui-arcane-strip" hidden>
+          <section id="arcane_dock" aria-labelledby="arcane_dock_title">
+            <h2 id="arcane_dock_title" class="ui-strip-tag">Spells</h2>
+            <div class="arcane-slots"></div>
+          </section>
+          <section id="talent_bar" aria-labelledby="talent_bar_title" hidden>
+            <h2 id="talent_bar_title" class="ui-strip-tag">Talents</h2>
+            <div class="arcane-slots"></div>
+          </section>
         </div>
       </div>
-      <div id="messages_container">
-        <div id="messages"></div>
+      <div id="message_pane" class="ui-chronicle">
+        <div id="chronicle_controls">
+          <div class="chronicle-bar" role="group" aria-label="Tactical chronicle">
+            <button type="button" data-channel="all" aria-pressed="true">All</button>
+            <button type="button" data-channel="combat" aria-pressed="false">Combat</button>
+            <button type="button" data-channel="alerts" aria-pressed="false">Alerts
+              <span id="chronicle_unread" aria-label="Unread alerts" hidden></span>
+            </button>
+            <button type="button" data-channel="story" aria-pressed="false">Story</button>
+            <button type="button" id="chronicle_toggle" aria-controls="chronicle_search_row messages_container" aria-expanded="false">Chronicle</button>
+            <button type="button" id="chronicle_latest" hidden>Jump to Latest</button>
+          </div>
+          <div id="chronicle_search_row" hidden>
+            <input id="chronicle_search" type="search" aria-label="Search chronicle" placeholder="Search chronicle" autocomplete="off">
+          </div>
+        </div>
+        <div id="messages_container">
+          <div id="messages"></div>
+        </div>
+        <div id="more" style="display: none">--more--</div>
       </div>
-      <div id="more" style="display: none">--more--</div>
-    </div>
+    </footer>
   </div>
-  <div id="right_column">
-    <aside id="stats" class="er-panel" aria-label="Hero status">
+  <div id="right_column" class="ui-right-rail">
+    <aside id="stats" class="ui-hero-hud" aria-label="Hero status">
       <header id="hero_crest">
-        <canvas id="hero_portrait" width="40" height="40" class="er-card" aria-hidden="true"></canvas>
+        <canvas id="hero_portrait" width="44" height="44" class="er-card" aria-hidden="true"></canvas>
         <div class="hero_identity">
           <h2 id="stats_titleline"></h2>
           <div id="stats_species_god"></div>
@@ -132,7 +122,7 @@
       <section id="hero_meters" aria-label="Health and magic">
         <div id="stats_hpline" class="hero_gauge">
           <div class="hero_readout">
-            <span class="stats_caption">Vigour</span>
+            <span><span class="stats_caption">Vigour</span> <span id="hero_health_state" hidden></span></span>
             <span><span id="stats_hp"></span><span id="stats_hp_separator"> / </span><span id="stats_hp_max"></span> HP <span id="stats_real_hp_max"></span></span>
           </div>
           <div id="stats_hp_bar" class="er-meter" aria-hidden="true">
@@ -153,12 +143,12 @@
       </section>
       <section id="hero_deck" aria-label="Attributes, defences and progression">
         <div class="hero_stat_grid">
-          <div class="er-card hero_stat" title="Strength influences physical attacks and helps offset armour encumbrance."><span class="stats_caption">STR</span> <span id="stats_str"></span></div>
-          <div class="er-card hero_stat" title="Intelligence improves spell power and spell success."><span class="stats_caption">INT</span> <span id="stats_int"></span></div>
-          <div class="er-card hero_stat" title="Dexterity improves evasion and helps attacks with dexterity-based weapons."><span class="stats_caption">DEX</span> <span id="stats_dex"></span></div>
           <div class="er-card hero_stat" title="Armour Class reduces damage from many attacks."><span class="stats_caption">AC</span> <span id="stats_ac"></span></div>
           <div class="er-card hero_stat" title="Evasion helps you dodge attacks completely."><span class="stats_caption">EV</span> <span id="stats_ev"></span></div>
           <div class="er-card hero_stat" title="Shield Block helps you block eligible attacks."><span class="stats_caption">SH</span> <span id="stats_sh"></span></div>
+          <div class="er-card hero_stat" title="Strength influences physical attacks and helps offset armour encumbrance."><span class="stats_caption">STR</span> <span id="stats_str"></span></div>
+          <div class="er-card hero_stat" title="Intelligence improves spell power and spell success."><span class="stats_caption">INT</span> <span id="stats_int"></span></div>
+          <div class="er-card hero_stat" title="Dexterity improves evasion and helps attacks with dexterity-based weapons."><span class="stats_caption">DEX</span> <span id="stats_dex"></span></div>
         </div>
         <div class="hero_progress_grid">
           <div class="er-card hero_gauge" title="Experience level and progress toward the next level.">
@@ -174,8 +164,8 @@
           <span id="stats_place" class="er-badge"></span>
           <span class="er-badge"><span id="stats_time_caption"></span> <span id="stats_time"></span></span>
           <span id="hero_gold_badge" class="er-badge">Gold <span id="hero_gold"></span></span>
-          <span id="stats_doom_ui" class="er-badge">Doom <span id="stats_doom"></span></span>
-          <span id="stats_contam_ui" class="er-badge">Contam <span id="stats_contam"></span></span>
+          <span id="stats_doom_ui" class="er-badge" hidden>Doom <span id="stats_doom"></span></span>
+          <span id="stats_contam_ui" class="er-badge" hidden>Contam <span id="stats_contam"></span></span>
         </div>
       </section>
       <section id="hero_armament" aria-label="Armament">
@@ -208,10 +198,13 @@
         <div id="stats_status_lights" class="hero_badges"></div>
       </section>
     </aside>
-    <section id="minimap_block" aria-label="Cartographer minimap">
+    <section id="minimap_block" class="ui-minimap-panel" aria-label="Cartographer minimap">
       <header class="cartographer-header">
         <span id="cartographer_place"></span>
-        <span class="cartographer-north" aria-label="North">▲ N</span>
+        <div class="cartographer-actions">
+          <span class="cartographer-north" aria-label="North">▲ N</span>
+          <button type="button" id="minimap_expand_btn" class="ui-micro-btn" aria-label="Expand dungeon map" title="Toggle Full Map (X)">Expand</button>
+        </div>
       </header>
       <div id="minimap_surface">
         <canvas id="minimap"></canvas>
@@ -219,7 +212,13 @@
         <div id="minimap_landmarks"></div>
       </div>
     </section>
-    <div id="tiles_tab_panel" class="tiles-tab-panel"></div>
+    <div id="sidebar_footer" class="ui-sidebar-footer" role="group" aria-label="Character and game commands">
+      <button type="button" class="ui-micro-btn" data-command="m">Skills <kbd class="keybind-badge">m</kbd></button>
+      <button type="button" class="ui-micro-btn" data-command="%">Profile <kbd class="keybind-badge">%</kbd></button>
+      <button type="button" class="ui-micro-btn" data-command="?">Help <kbd class="keybind-badge">?</kbd></button>
+      <button type="button" class="ui-micro-btn" data-command="s" data-ctrl-key="true">Save <kbd class="keybind-badge">Ctrl+S</kbd></button>
+    </div>
+    <div id="tiles_tab_panel" class="tiles-tab-panel" hidden></div>
   </div>
   <div id="minimap_tooltip" class="er-tooltip" role="tooltip" hidden></div>
   <div id="stats_status_lights_tooltip" class="er-tooltip" role="tooltip" hidden></div>

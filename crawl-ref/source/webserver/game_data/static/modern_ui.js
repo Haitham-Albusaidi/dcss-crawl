@@ -10,8 +10,6 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
         { id: "autofight", tile: gui.CMD_AUTOFIGHT, label: "Auto-Fight", key: "Tab", keycode: 9, desc: "Attack adjacent enemy or step towards closest visible foe." },
         { id: "pickup", tile: gui.CMD_MAP_FIND_STASH, label: "Pick Up Floor", key: ",", desc: "Choose items on your tile to pick up." },
         { id: "rest", tile: gui.CMD_REST, label: "Rest / Heal", key: "5", desc: "Rest in place until HP and MP are fully restored or danger appears." },
-        { id: "cast", tile: gui.CMD_CAST_SPELL, label: "Cast Spell", key: "z", desc: "Open spell grimoire to choose and cast memorised incantations." },
-        { id: "ability", tile: gui.CMD_USE_ABILITY, label: "Use Ability", key: "a", desc: "Unleash divine God powers, racial gifts, and supernatural mutations." },
         { id: "fire", tile: gui.CMD_AUTOFIGHT, label: "Fire Quivered Action", key: "f", desc: "Fire quivered missile, wand, or targeted spell at lock-on target." },
         { id: "inventory", tile: gui.CMD_DISPLAY_INVENTORY, label: "Inventory", key: "i", desc: "Inspect inventory items, weapons, armor, jewels, and consumables." },
         { id: "use", tile: gui.CMD_DISPLAY_INVENTORY, label: "Equip Item", key: "e", desc: "Choose an item to equip." },
@@ -23,18 +21,15 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
     ];
 
     var DRAWER_SLOTS = [
-        { id: "skills", icon: "📊", label: "Skills Training", key: "m", desc: "Train weapon masteries, fighting, magic schools, and stealth." },
-        { id: "sheet", icon: "📜", label: "Character Profile", key: "%", desc: "View attributes, resistances (rF, rC, rElec, rPois), AC, EV, and SH." },
+        { id: "cast", icon: "\u2726", label: "Cast Spell", key: "z", desc: "Open the grimoire to choose a spell." },
+        { id: "ability", icon: "\u2727", label: "Use Ability", key: "a", desc: "Choose a divine, innate, or evocable ability." },
         { id: "religion", icon: "⛩️", label: "Divine Altar / God", key: "^", desc: "Review piety rating, divine boons, passive prayers, and divine wrath." },
         { id: "mutations", icon: "🧬", label: "Mutations", key: "A", desc: "Review demonic, innate, and potion-induced mutations and boons." },
         { id: "messages", icon: "💬", label: "Chronicle Log", key: "p", ctrlKey: true, desc: "Review full battle log and history of dungeon events." },
         { id: "find", icon: "🔍", label: "Search Memory", key: "f", ctrlKey: true, desc: "Search entire dungeon memory for items, altars, shops, or portals." },
         { id: "overview", icon: "🏰", label: "Dungeon Overview", key: "o", ctrlKey: true, desc: "Overview of discovered branches, depths, runes of Zot, and shops." },
-        { id: "pickup", icon: "📥", label: "Pick Up Floor", key: ",", desc: "Choose items on your tile to pick up." },
         { id: "drop", icon: "📤", label: "Drop Item", key: "d", desc: "Drop selected items from inventory onto current tile." },
-        { id: "known", icon: "✨", label: "Known Items", key: "\\", desc: "Review identified weapons, armour, jewellery, and runes of Zot." },
-        { id: "help", icon: "❓", label: "Guide & Hotkeys", key: "?", desc: "Open comprehensive in-game manual and keybinding compendium." },
-        { id: "save", icon: "💾", label: "Save & Quit", key: "s", ctrlKey: true, desc: "Save progress safely and return to title screen." }
+        { id: "known", icon: "✨", label: "Known Items", key: "\\", desc: "Review identified weapons, armour, jewellery, and runes of Zot." }
     ];
 
     var DPAD_COMPASS = [
@@ -55,16 +50,16 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
     var $tooltip = null;
     var drawerKeydown = null;
 
+    var controls = { can_use: function () { return true; } };
+
     function send_game_command(action) {
-        if (client.is_watching && client.is_watching())
+        if (client.is_watching() || !controls.can_use())
             return;
 
         var code = keybinds.commandCode(typeof action === "string" ? { key: action } : action);
         if (!code)
             return;
 
-        if ($(".menu:visible, .ui-popup:visible").length)
-            comm.send_message("key", { keycode: 27 });
         comm.send_message("key", { keycode: code });
     }
 
@@ -191,11 +186,11 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
         }
 
         // Let focused dock buttons use native navigation and activation.
-        $dock.on("keydown", "button", function (e) {
+        $dock.on("keydown keypress", "button", function (e) {
             var key = (e.originalEvent || e).key;
             if (key === "Tab" || key === "Enter" || key === " ")
                 e.stopPropagation();
-            else if (key === "Escape" && !show_drawer) {
+            else if (key === "Escape" && e.type === "keydown" && !show_drawer) {
                 e.stopPropagation();
                 if (show_dpad)
                     close_dpad();
@@ -218,6 +213,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
                 $el.addClass("elden-active");
                 setTimeout(function () { $el.removeClass("elden-active"); }, 150);
                 close_drawer();
+                this.blur();
                 send_game_command(action);
             }
         });
@@ -229,6 +225,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
                 var $el = $(this);
                 $el.addClass("elden-active");
                 setTimeout(function () { $el.removeClass("elden-active"); }, 150);
+                this.blur();
                 send_game_command(action);
             }
         });
@@ -239,6 +236,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
             show_dpad = !show_dpad;
             $(this).toggleClass("active", show_dpad);
             $dock.find("#elden-dpad-popover").toggleClass("hidden", !show_dpad);
+            $tooltip.removeClass("visible");
             if (show_dpad && show_drawer) {
                 close_drawer();
             }
@@ -250,6 +248,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
             show_drawer = !show_drawer;
             $(this).toggleClass("active", show_drawer);
             $dock.find("#elden-drawer").toggleClass("hidden", !show_drawer);
+            $tooltip.removeClass("visible");
             if (show_drawer && show_dpad) {
                 close_dpad();
             }
@@ -269,7 +268,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
                 $dock.find(".elden-slots-row button").first().focus();
                 return;
             }
-            if (!show_drawer) return;
+            if (!show_drawer || !$("#normal").is(":visible")) return;
 
             // Escape closes drawer
             if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {
@@ -278,6 +277,9 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
                 close_drawer();
                 return false;
             }
+
+            if (client.is_watching() || !controls.can_use())
+                return;
 
             // Route keypress to matching drawer action
             for (var i = 0; i < DRAWER_SLOTS.length; i++) {
@@ -295,6 +297,11 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
 
         var tooltip_targets = ".elden-slot, .elden-drawer-item, .elden-compass-btn";
         $dock.on("mouseenter focusin", tooltip_targets, function () {
+            if ((this.id === "elden-dpad-toggle" && show_dpad)
+                || (this.id === "elden-more-toggle" && show_drawer)) {
+                $tooltip.removeClass("visible");
+                return;
+            }
             var action = $(this).data("action");
             if (!action) return;
 
@@ -328,6 +335,18 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
         show_drawer = false;
         show_dpad = false;
         create_dom();
+        $("#sidebar_footer").off(".modern_ui")
+            .on("keydown.modern_ui keypress.modern_ui", "button", function (event) {
+                if (event.which === 9 || event.which === 13 || event.which === 32)
+                    event.stopPropagation();
+            })
+            .on("click.modern_ui", "button", function () {
+                send_game_command({
+                    key: this.dataset.command,
+                    ctrlKey: this.dataset.ctrlKey === "true"
+                });
+                this.blur();
+            });
     }
 
     $(document).on("game_cleanup.modern_ui", function () {
@@ -338,8 +357,7 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
             $tooltip.removeClass("visible");
     });
 
-    return {
-        init: init,
-        send_key: send_game_command
-    };
+    controls.init = init;
+    controls.send_key = send_game_command;
+    return controls;
 });
