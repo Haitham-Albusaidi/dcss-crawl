@@ -206,8 +206,7 @@ canvas {
     padding-bottom: 36px;
     background: var(--ui-bg-rail);
     border-left: 1px solid var(--ui-border-muted);
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: hidden;
     scrollbar-width: thin;
     scrollbar-color: var(--ui-border-muted) transparent;
 }
@@ -306,41 +305,51 @@ canvas {
 #messages_container {
     display: block;
     overflow-x: hidden;
-    overflow-y: hidden;
+    overflow-y: auto;
 }
 #messages {
-    line-height: 1.38;
+    line-height: 1.42;
     width: 100%;
     font-family: var(--ui-font-mono);
     font-size: 12px;
     color: var(--ui-text-primary);
 }
-.prefix_glyph.command_marker {
-    color: var(--color-8); /* darkgray */
-}
-.prefix_glyph.turn_marker {
-    color: var(--color-7); /* lightgray */
+#messages .prefix_glyph,
+#messages .prefix_glyph.command_marker,
+#messages .prefix_glyph.turn_marker {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+    visibility: hidden;
+    margin: 0;
+    padding: 0;
 }
 .game_message {
     white-space: pre-wrap;
+    border: 0;
     border-inline-start: 2px solid transparent;
-    padding-inline-start: 5px;
+    padding-inline-start: 6px;
+    padding-block: 1px;
+    border-radius: 0 2px 2px 0;
 }
 
 #messages .message-damage {
-    border-color: var(--ui-hp-warn);
+    border-inline-start-color: var(--ui-hp-warn);
     background: rgba(196, 138, 58, 0.09);
     color: #f0c994;
 }
 
 #messages .message-status {
-    border-color: var(--ui-mp);
+    border-inline-start-color: var(--ui-mp);
     background: rgba(71, 117, 189, 0.09);
     color: #b7cef4;
 }
 
 #messages .message-warning {
-    border-color: var(--ui-danger);
+    border-inline-start-color: var(--ui-danger);
     background: rgba(224, 108, 120, 0.12);
     color: #f5aeb6;
     font-weight: 700;
@@ -349,6 +358,8 @@ canvas {
 #minimap_block {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 140px;
     position: relative;
     margin: 0;
 }
@@ -356,7 +367,14 @@ canvas {
 #minimap, #minimap_overlay {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    margin: auto;
+    object-fit: contain;
     image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 
 
@@ -1940,23 +1958,29 @@ body {
     justify-content: space-between;
     gap: 10px;
     width: 100%;
+    min-width: 0;
     box-sizing: border-box;
     padding: 5px 10px;
     border-bottom: 1px solid var(--ui-border-subtle);
     background: rgba(13, 16, 22, 0.92);
+    position: relative;
+    z-index: 2;
 }
 
 #arcane_hotbar {
     box-sizing: border-box;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    margin-left: auto;
     min-width: 0;
     width: auto;
     max-width: 100%;
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 10px;
     padding: 0 0 0 10px;
     overflow-x: auto;
+    overflow-y: hidden;
     border: 0;
     border-left: 1px solid var(--ui-border-subtle);
     border-radius: 0;
@@ -1992,6 +2016,21 @@ body {
     display: flex;
     align-items: center;
     gap: 5px;
+}
+
+.ui-arcane-empty {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 1px dashed var(--ui-border-subtle);
+    border-radius: var(--ui-radius-sm);
+    background: rgba(11, 13, 18, 0.55);
+    color: var(--ui-text-dim);
+    font: 500 11px/1.2 var(--ui-font-sans);
+    white-space: nowrap;
 }
 
 .arcane-slot,
@@ -2107,6 +2146,8 @@ body {
     #arcane_hotbar {
         flex: 1 1 100%;
         width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
         border-left: 0;
         border-top: 1px solid var(--ui-border-subtle);
         padding: 5px 0 0;
@@ -2140,7 +2181,8 @@ body {
 }
 
 .elden-dock {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
     pointer-events: auto;
     user-select: none;
     max-width: 100%;
@@ -2181,6 +2223,21 @@ body {
     scrollbar-color: var(--ui-border-muted) transparent;
 }
 
+.elden-slot-divider {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 22px;
+    margin: 0 2px;
+    align-self: center;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        var(--ui-border-muted) 20%,
+        var(--ui-border-muted) 80%,
+        transparent 100%
+    );
+}
+
 .elden-slots-row::-webkit-scrollbar {
     height: 3px;
 }
@@ -2194,11 +2251,19 @@ body {
         flex-wrap: wrap;
         justify-content: flex-start;
     }
+
+    .elden-slot-divider {
+        height: 18px;
+        margin: 0 1px;
+    }
 }
 
 /* Individual Quick Slot (36x36 compact dark-slate tile) */
-.elden-slot {
+.elden-slot,
+#elden-dpad-toggle,
+#elden-more-toggle {
     position: relative;
+    box-sizing: border-box;
     width: 36px;
     height: 36px;
     background: var(--ui-bg-elevated);
@@ -2216,7 +2281,9 @@ body {
 }
 
 @media screen and (max-width: 1024px) {
-    .elden-slot {
+    .elden-slot,
+    #elden-dpad-toggle,
+    #elden-more-toggle {
         width: 34px;
         height: 34px;
     }
@@ -2226,7 +2293,9 @@ body {
 }
 
 @media screen and (max-width: 768px) {
-    .elden-slot {
+    .elden-slot,
+    #elden-dpad-toggle,
+    #elden-more-toggle {
         width: 30px;
         height: 30px;
     }
@@ -2235,7 +2304,12 @@ body {
     }
 }
 
-.elden-slot:hover {
+.elden-slot:hover,
+.elden-slot:focus-visible,
+#elden-dpad-toggle:hover,
+#elden-dpad-toggle:focus-visible,
+#elden-more-toggle:hover,
+#elden-more-toggle:focus-visible {
     background: #1e2531;
     border-color: var(--ui-border-accent);
     box-shadow: 0 0 0 1px rgba(196, 154, 69, 0.16);
@@ -2254,14 +2328,13 @@ body {
     line-height: 1;
 }
 
-.elden-slot.elden-toggle-slot {
-    border-style: solid;
-    border-color: var(--ui-border-muted);
-    background: var(--ui-bg-well);
-}
-.elden-slot.elden-toggle-slot {
+.elden-slot.elden-toggle-slot,
+#elden-dpad-toggle,
+#elden-more-toggle {
     flex-direction: column;
     gap: 1px;
+    background: var(--ui-bg-elevated);
+    border: 1px solid var(--ui-border-subtle);
 }
 .elden-slot.elden-toggle-slot .elden-slot-icon {
     font-size: 14px;
@@ -2269,12 +2342,15 @@ body {
 }
 .elden-slot.elden-toggle-slot .elden-slot-badge {
     position: static;
-    font-size: 8px;
+    font-size: 7.5px;
     line-height: 1;
     letter-spacing: 0.04em;
+    color: var(--ui-gold);
 }
 
-.elden-slot.elden-toggle-slot.active {
+.elden-slot.elden-toggle-slot.active,
+#elden-dpad-toggle.active,
+#elden-more-toggle.active {
     background: rgba(196, 154, 69, 0.16);
     border-color: var(--ui-border-accent);
     box-shadow: 0 0 8px rgba(196, 154, 69, 0.28);
@@ -2579,6 +2655,12 @@ body {
 #stats,
 #right_column #stats {
     position: static;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-border-muted) transparent;
     display: grid;
     gap: 8px;
     box-sizing: border-box;
@@ -2814,6 +2896,8 @@ body {
     gap: 8px;
     min-width: 0;
     width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
     padding: 5px 8px;
     text-align: left;
     font: inherit;
@@ -2830,19 +2914,43 @@ body {
 .hero_equipment:not(:disabled) { cursor: pointer; }
 .hero_equipment:not(:disabled):hover,
 .hero_equipment:not(:disabled):focus-visible,
-.hero_status:focus-visible {
+.hero_status:focus-visible,
+.status-pill:focus-visible {
     background: var(--ui-bg-elevated);
     border-color: var(--ui-border-accent);
     outline: none;
     box-shadow: 0 0 0 1px rgba(196, 154, 69, 0.16);
 }
-.hero_equipment canvas {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
-    image-rendering: pixelated;
+.hero_equipment canvas,
+.hero_equipment .hero_equipment_placeholder {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    box-sizing: border-box;
+    border-radius: var(--ui-radius-sm);
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--ui-border-subtle);
 }
-.hero_equipment_copy { min-width: 0; flex: 1; }
+.hero_equipment canvas {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+.hero_equipment .hero_equipment_placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-text-dim);
+    font: 600 13px/1 var(--ui-font-sans);
+    opacity: 0.72;
+}
+.hero_equipment_copy {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
 .hero_equipment_copy > span {
     display: block;
     white-space: nowrap;
@@ -2855,19 +2963,30 @@ body {
 }
 #game #stats_quiver .fg8 { color: var(--ui-text-secondary); }
 .hero_equipment_details {
-    display: flex;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
     justify-content: flex-end;
-    gap: 3px;
-    max-width: 40%;
+    gap: 4px;
+    margin-left: auto;
+    max-width: 44%;
     font-size: 10.5px;
 }
 .hero_equipment_details .er-badge {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     background: rgba(196, 154, 69, 0.10);
     border-color: var(--ui-border-muted);
     color: var(--ui-gold);
     font-family: var(--ui-font-mono);
     padding: 1px 5px;
+}
+.hero_equipment_details .keybind-badge {
+    flex: 0 0 auto;
+    margin-left: 2px;
 }
 .hero_equipment_details:empty { display: none; }
 
@@ -2875,24 +2994,73 @@ body {
 #stats .degenerated_stat, #stats .zero_stat,
 #stats .degenerated_defense { color: var(--ui-danger); }
 
-.hero_status {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 7px;
+#hero_status_effects {
+    padding-top: 6px;
+    border-top: 1px solid var(--ui-border-subtle);
+    min-width: 0;
 }
+#hero_status_effects[hidden] {
+    display: none;
+}
+#stats_status_lights.hero_badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 20px;
+}
+
+.status-pill,
+.hero_status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border-subtle);
+    background: var(--ui-bg-well);
+    color: var(--ui-text-primary);
+    font: 600 10.5px/1.25 var(--ui-font-sans);
+    white-space: nowrap;
+}
+.status-pill[data-severity="beneficial"],
+.status-pill.is-beneficial,
 .hero_status[data-severity="beneficial"] {
     color: var(--ui-emerald);
-    border-color: rgba(104, 184, 142, 0.32);
+    background: rgba(104, 184, 142, 0.12);
+    border-color: rgba(104, 184, 142, 0.36);
 }
+.status-pill[data-severity="warning"],
+.status-pill.is-warning,
 .hero_status[data-severity="warning"] {
     color: var(--ui-amber);
-    border-color: rgba(212, 163, 89, 0.35);
+    background: rgba(212, 163, 89, 0.12);
+    border-color: rgba(212, 163, 89, 0.38);
 }
+.status-pill[data-severity="danger"],
+.status-pill.is-danger,
 .hero_status[data-severity="danger"] {
     color: var(--ui-danger);
-    border-color: rgba(224, 108, 120, 0.42);
+    background: rgba(224, 108, 120, 0.14);
+    border-color: rgba(224, 108, 120, 0.44);
 }
-button.hero_status { cursor: help; }
+.status-pill[data-severity="neutral"],
+.status-pill.is-neutral,
+.hero_status[data-severity="neutral"] {
+    color: var(--ui-text-secondary);
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--ui-border-subtle);
+}
+button.status-pill,
+button.hero_status {
+    cursor: help;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease;
+}
+button.status-pill:hover,
+button.hero_status:hover {
+    background: var(--ui-bg-elevated);
+    border-color: var(--ui-border-accent);
+}
 
 /* Chat aligned to bottom-right within sidebar footprint */
 #chat {
@@ -6124,8 +6292,27 @@ button:focus-visible:has(> .keybind-badge) {
 .elden-slot-badge,
 .inv-slot-key {
     position: absolute;
+    right: 2px;
+    bottom: 2px;
     inset-inline-end: 2px;
     inset-block-end: 2px;
+}
+
+.keybind-badge.elden-slot-key {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    inset-inline-end: 2px;
+    inset-block-end: 2px;
+    min-inline-size: 13px;
+    padding: 1px 3px;
+    font-size: 9px;
+    line-height: 1;
+    background: rgba(11, 13, 18, 0.94);
+    border: 1px solid var(--ui-border-muted);
+    color: var(--ui-gold);
+    pointer-events: none;
+    z-index: 1;
 }
 
 .elden-slot-badge {
@@ -6139,6 +6326,21 @@ button:focus-visible:has(> .keybind-badge) {
     width: 24px;
     height: 24px;
     image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+@media screen and (max-width: 1024px) {
+    .elden-slot canvas.elden-slot-icon {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .elden-slot canvas.elden-slot-icon {
+        width: 20px;
+        height: 20px;
+    }
 }
 
 .inv-slot-key {
@@ -6352,8 +6554,11 @@ button:focus-visible:has(> .keybind-badge) {
     .er-examine-card { gap: 8px; padding: 8px; }
 }
 
-/* --- Phase 2: Compact Tactical Chronicle, Minimap & Sidebar Footer --- */
-#message_pane {
+/* --- Phase 2: Compact Tactical Chronicle, Minimap, Tactical Panel & Sidebar Footer --- */
+#message_pane,
+#message_pane.ui-chronicle {
+    position: relative;
+    z-index: 1;
     background: transparent;
     border: 0;
     border-radius: 0;
@@ -6435,6 +6640,8 @@ button:focus-visible:has(> .keybind-badge) {
 #messages_container {
     min-height: 54px;
     overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--ui-border-muted) transparent;
     overflow-anchor: none;
@@ -6446,9 +6653,53 @@ button:focus-visible:has(> .keybind-badge) {
 }
 
 #messages .message-recovery {
-    border-color: var(--ui-emerald);
+    border-inline-start-color: var(--ui-emerald);
     background: rgba(104, 184, 142, 0.12);
     color: #b7e5cc;
+}
+
+#messages .game_message.chronicle-ch-combat {
+    border-inline-start-color: rgba(191, 75, 89, 0.78);
+    background: rgba(191, 75, 89, 0.06);
+    color: #ebd5d8;
+}
+
+#messages .game_message.chronicle-ch-alert {
+    border-inline-start-color: var(--ui-amber);
+    background: rgba(212, 163, 89, 0.09);
+    color: #f3dbb2;
+}
+
+#messages .game_message.chronicle-ch-discovery {
+    border-inline-start-color: var(--ui-border-accent);
+    background: rgba(196, 154, 69, 0.08);
+    color: #f0e0ba;
+}
+
+#messages .game_message.chronicle-ch-explore {
+    border-inline-start-color: rgba(150, 145, 134, 0.45);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--ui-text-primary);
+}
+
+#messages .game_message.chronicle-ch-god {
+    border-inline-start-color: rgba(182, 142, 224, 0.8);
+    background: linear-gradient(90deg, rgba(168, 120, 224, 0.09) 0%, rgba(196, 154, 69, 0.04) 100%);
+    color: #e6d7f7;
+}
+
+.chronicle-repeat-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: 6px;
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border-muted);
+    background: rgba(196, 154, 69, 0.12);
+    color: var(--ui-gold);
+    font: 600 10px/1.35 var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+    vertical-align: baseline;
 }
 
 .chronicle-expanded #messages_container { animation: chronicle-open 160ms ease-out; }
@@ -6458,10 +6709,13 @@ button:focus-visible:has(> .keybind-badge) {
     to { clip-path: inset(0); }
 }
 
-#minimap_block {
+#minimap_block,
+#minimap_block.ui-minimap-panel {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 140px;
     gap: 6px;
     width: 100%;
     max-width: 100%;
@@ -6474,7 +6728,12 @@ button:focus-visible:has(> .keybind-badge) {
     background: transparent;
 }
 
+#minimap_block[hidden] {
+    display: none;
+}
+
 .cartographer-header {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -6489,6 +6748,7 @@ button:focus-visible:has(> .keybind-badge) {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex: 0 0 auto;
 }
 
 .cartographer-north {
@@ -6499,6 +6759,7 @@ button:focus-visible:has(> .keybind-badge) {
 
 .ui-micro-btn,
 #minimap_expand_btn {
+    flex: 0 0 auto;
     padding: 2px 7px;
     border-radius: var(--ui-radius-sm);
     background: var(--ui-bg-well);
@@ -6521,7 +6782,14 @@ button:focus-visible:has(> .keybind-badge) {
 
 #minimap_surface {
     position: relative;
+    flex: 1 1 auto;
+    min-height: 110px;
+    width: 100%;
+    max-width: 100%;
     margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border: 1px solid var(--ui-border-subtle);
     border-radius: var(--ui-radius-sm);
     overflow: hidden;
@@ -6564,8 +6832,201 @@ button:focus-visible:has(> .keybind-badge) {
     max-width: calc(100vw - 8px);
 }
 
+/* Tactical Panel (between #minimap_block and #sidebar_footer) */
+#tactical_panel,
+#tactical_panel.ui-tactical-panel {
+    box-sizing: border-box;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: clamp(112px, 23vh, 208px);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    padding: 7px 12px 8px;
+    border-top: 1px solid var(--ui-border-subtle);
+    background: rgba(11, 13, 18, 0.45);
+    overflow: hidden;
+}
+
+#tactical_panel[hidden] {
+    display: none !important;
+}
+
+#tactical_panel.is-collapsed {
+    flex: 0 0 auto;
+    gap: 0;
+    padding-bottom: 7px;
+}
+
+#tactical_panel.is-collapsed #tactical_panel_list,
+#tactical_panel.is-collapsed .ui-tactical-list {
+    display: none;
+}
+
+.ui-tactical-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 18px;
+}
+
+.ui-tactical-header button {
+    cursor: pointer;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, color var(--ui-dur-fast) ease;
+}
+
+#tactical_panel_title,
+#tactical_panel_title.ui-strip-tag {
+    margin: 0;
+    color: var(--ui-gold);
+    font: 700 9.5px/1.1 var(--ui-font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#tactical_panel_count,
+.ui-tactical-count {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ui-bg-well);
+    border: 1px solid var(--ui-border-muted);
+    color: var(--ui-gold);
+    font: 600 10px/1.2 var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+#tactical_panel_list,
+.ui-tactical-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-border-muted) transparent;
+}
+
+li.ui-tactical-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    border: 1px solid var(--ui-border-subtle);
+    border-left: 2px solid var(--ui-border-muted);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-bg-well);
+    color: var(--ui-text-primary);
+    cursor: pointer;
+    transition: background var(--ui-dur-fast) ease, border-color var(--ui-dur-fast) ease, box-shadow var(--ui-dur-fast) ease;
+}
+
+li.ui-tactical-row:hover,
+li.ui-tactical-row:focus-visible,
+li.ui-tactical-row:focus-within {
+    background: var(--ui-bg-elevated);
+    border-color: var(--ui-border-accent);
+    box-shadow: 0 0 0 1px rgba(196, 154, 69, 0.14);
+    outline: none;
+}
+
+li.ui-tactical-row[data-kind="threat"] {
+    border-left-color: rgba(224, 108, 120, 0.65);
+}
+
+li.ui-tactical-row[data-kind="item"] {
+    border-left-color: var(--ui-border-accent);
+}
+
+canvas.ui-tactical-sprite {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--ui-border-subtle);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+.ui-tactical-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ui-tactical-name {
+    font: 600 11.5px/1.2 var(--ui-font-sans);
+    color: var(--ui-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ui-tactical-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    font: 500 10px/1.2 var(--ui-font-mono);
+    color: var(--ui-text-secondary);
+}
+
+.ui-tactical-dist {
+    flex: 0 0 auto;
+    font: 600 10px/1.2 var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-gold);
+    white-space: nowrap;
+}
+
+span.ui-tactical-hp {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 34px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+
+span.ui-tactical-hp > span.ui-tactical-hp-fill {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--ui-hp);
+    transition: width var(--ui-dur-med) ease-out, background-color var(--ui-dur-med) ease-out;
+}
+
+span.ui-tactical-hp-fill.hp-lightly_damaged { background: #84cc16; }
+span.ui-tactical-hp-fill.hp-moderately_damaged { background: var(--ui-amber); }
+span.ui-tactical-hp-fill.hp-heavily_damaged { background: #ea580c; }
+span.ui-tactical-hp-fill.hp-severely_damaged,
+span.ui-tactical-hp-fill.hp-almost_dead { background: var(--ui-danger); }
+
 #sidebar_footer,
 .ui-sidebar-footer {
+    flex: 0 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -6599,45 +7060,64 @@ button:focus-visible:has(> .keybind-badge) {
 }
 
 /* ==========================================================================
-   Responsive Breakpoints (1920x1080 -> 1280x720 -> < 960px -> < 640px)
+   Responsive Breakpoints (1920x1080 -> 1600x900 -> 1366x768 -> 1280x720 -> 900x720)
    ========================================================================== */
-@media (max-height: 760px) {
+@media (max-height: 780px) {
     #stats,
     #right_column #stats {
-        gap: 6px;
-        padding: 8px 10px;
+        gap: 5px;
+        padding: 7px 10px;
     }
 
     #hero_crest {
-        padding-bottom: 6px;
+        padding-bottom: 5px;
         gap: 8px;
     }
 
     #hero_portrait {
-        width: 38px;
-        height: 38px;
-        flex: 0 0 38px;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
     }
 
     #hero_meters {
-        gap: 5px;
-        padding-bottom: 6px;
+        gap: 4px;
+        padding-bottom: 5px;
     }
 
     .hero_equipment {
-        padding: 4px 7px;
+        min-height: 38px;
+        padding: 3px 7px;
     }
 
-    #minimap_block {
+    #hero_status_effects {
+        padding-top: 4px;
+    }
+
+    #minimap_block,
+    #minimap_block.ui-minimap-panel {
         padding: 6px 10px;
         gap: 4px;
+    }
+
+    #tactical_panel,
+    #tactical_panel.ui-tactical-panel {
+        max-height: 128px;
+        padding: 5px 10px 6px;
+        gap: 4px;
+    }
+
+    #sidebar_footer,
+    .ui-sidebar-footer {
+        padding: 6px 10px 7px;
     }
 
     #action_dock_row {
         padding: 4px 8px;
     }
 
-    #message_pane {
+    #message_pane,
+    #message_pane.ui-chronicle {
         padding: 3px 8px 4px;
     }
 
@@ -6701,9 +7181,13 @@ button:focus-visible:has(> .keybind-badge) {
     .er-examine-card,
     .er-examine-health-fill,
     .elden-slot,
+    #elden-dpad-toggle,
+    #elden-more-toggle,
     .arcane-slot,
     .arcane-memorise,
     .hero_equipment,
+    .status-pill,
+    .hero_status,
     .elden-drawer,
     .elden-drawer-item,
     .elden-compass-btn,
@@ -6713,6 +7197,9 @@ button:focus-visible:has(> .keybind-badge) {
     #chronicle_controls button,
     #minimap_expand_btn,
     .ui-micro-btn,
+    .ui-tactical-header button,
+    li.ui-tactical-row,
+    span.ui-tactical-hp > span.ui-tactical-hp-fill,
     #sidebar_footer button {
         transition: none !important;
     }
