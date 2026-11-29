@@ -159,7 +159,7 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
 
         var remaining_height = Math.max(show_diameter, Math.floor(stage.height - deck.outerHeight()));
         dungeon_renderer.fit_to(stage.width, remaining_height, show_diameter);
-        minimap.fit_to(Math.max(1, rail.innerWidth()), window_height);
+        minimap.fit_to(Math.max(1, rail.innerWidth()));
         $("#mobile_input input").width(stage.width - 12); // 2*padding+2*border
 
         // Go back to the old layer

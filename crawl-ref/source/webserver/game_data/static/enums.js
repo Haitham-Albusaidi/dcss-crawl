@@ -184,6 +184,7 @@ define(function () {
         UNUSUAL    : [0, 0x60000000 | highbit],
     });
 
+    fg_flags.flags.INVIS = [0, 0x00000040];
     fg_flags.flags.GHOST = [0, 0x00100000];
 
     // MDAM has 5 possibilities, so uses 3 bits.

@@ -8,16 +8,16 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
     var PRIMARY_SLOTS = [
         { id: "autoexplore", tile: gui.CMD_EXPLORE, label: "Auto-Explore", key: "o", desc: "Automap and explore level, collect safe items, and halt immediately on monster threats." },
         { id: "autofight", tile: gui.CMD_AUTOFIGHT, label: "Auto-Fight", key: "Tab", keycode: 9, desc: "Attack adjacent enemy or step towards closest visible foe." },
-        { id: "pickup", tile: gui.CMD_MAP_FIND_STASH, label: "Pick Up Floor", key: ",", desc: "Choose items on your tile to pick up." },
         { id: "rest", tile: gui.CMD_REST, label: "Rest / Heal", key: "5", desc: "Rest in place until HP and MP are fully restored or danger appears." },
+        { id: "wait", tile: gui.CMD_WAIT, label: "Wait Turn", key: ".", desc: "Wait in place for 1 turn (passes time for buffs or enemy approach)." },
+        { id: "pickup", groupStart: true, tile: gui.CMD_MAP_FIND_STASH, label: "Pick Up Floor", key: ",", desc: "Choose items on your tile to pick up." },
         { id: "fire", tile: gui.CMD_AUTOFIGHT, label: "Fire Quivered Action", key: "f", desc: "Fire quivered missile, wand, or targeted spell at lock-on target." },
         { id: "inventory", tile: gui.CMD_DISPLAY_INVENTORY, label: "Inventory", key: "i", desc: "Inspect inventory items, weapons, armor, jewels, and consumables." },
         { id: "use", tile: gui.CMD_DISPLAY_INVENTORY, label: "Equip Item", key: "e", desc: "Choose an item to equip." },
-        { id: "map", tile: gui.CMD_DISPLAY_MAP, label: "Dungeon Map", key: "X", desc: "Unfurl full floor map to view discovered rooms and click-travel." },
+        { id: "map", groupStart: true, tile: gui.CMD_DISPLAY_MAP, label: "Dungeon Map", key: "X", desc: "Unfurl full floor map to view discovered rooms and click-travel." },
         { id: "examine", tile: gui.CMD_MAP_GOTO_TARGET, label: "Examine / Look", key: "x", desc: "Target cursor to inspect enemy stats, vulnerabilities, and floor tiles." },
         { id: "upstairs", tile: gui.CMD_MAP_FIND_UPSTAIR, label: "Ascend Stairs", key: "<", desc: "Ascend staircase or egress hatch to previous dungeon floor." },
         { id: "downstairs", tile: gui.CMD_MAP_FIND_DOWNSTAIR, label: "Descend Stairs", key: ">", desc: "Descend staircase deeper into the perilous dungeon depths." },
-        { id: "wait", tile: gui.CMD_WAIT, label: "Wait Turn", key: ".", desc: "Wait in place for 1 turn (passes time for buffs or enemy approach)." }
     ];
 
     var DRAWER_SLOTS = [
@@ -81,6 +81,10 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
         return $slot.append($icon, keybinds.badge(keybinds.commandLabel(item)).addClass("elden-slot-key"));
     }
 
+    function append_divider(row) {
+        row.append($('<span class="elden-slot-divider" aria-hidden="true"></span>'));
+    }
+
     function create_dom() {
         if ($("#elden-action-dock").length > 0) {
             $("#elden-action-dock").remove();
@@ -92,30 +96,32 @@ define(["jquery", "comm", "client", "./keybinds", "./cell_renderer", "./util", "
         // Primary action row in the space reserved below the dungeon.
         var $primaryRow = $('<div class="elden-slots-row"></div>');
         $.each(PRIMARY_SLOTS, function (i, item) {
+            if (item.groupStart)
+                append_divider($primaryRow);
             $primaryRow.append(create_slot(item));
         });
+
+        append_divider($primaryRow);
 
         // Compass / D-Pad button
         var $dpadToggle = $(
             '<button type="button" class="elden-slot elden-toggle-slot" id="elden-dpad-toggle" title="Toggle 8-Way Movement Compass">' +
             '  <span class="elden-slot-icon">🧭</span>' +
-            '  <span class="elden-slot-badge">DIR</span>' +
             '</button>'
         );
         $dpadToggle.removeAttr("title").attr("aria-label", "Movement Compass")
             .data("action", {label: "Movement Compass", desc: "Show the eight movement directions."});
-        $primaryRow.append($dpadToggle);
+        $primaryRow.append($dpadToggle.append(keybinds.badge("DIR").addClass("elden-slot-key")));
 
         // More Drawer button
         var $moreToggle = $(
             '<button type="button" class="elden-slot elden-toggle-slot" id="elden-more-toggle" title="Toggle Full Grimoire & Tools">' +
             '  <span class="elden-slot-icon">📜</span>' +
-            '  <span class="elden-slot-badge">MORE</span>' +
             '</button>'
         );
         $moreToggle.removeAttr("title").attr("aria-label", "More Actions")
             .data("action", {label: "More Actions", desc: "Open skills, character tools, and game commands."});
-        $primaryRow.append($moreToggle);
+        $primaryRow.append($moreToggle.append(keybinds.badge("MORE").addClass("elden-slot-key")));
 
         // 2. Secondary Tray Drawer (Expands smoothly above)
         var $drawer = $(

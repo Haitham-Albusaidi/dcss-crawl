@@ -84,17 +84,59 @@ function ($, comm, client, textinput, util, options) {
         restore_scroll(position);
     }
 
-    function filter_message(element)
+    function semantic_channel(channel, text)
     {
-        $(element).toggleClass("chronicle-filtered",
-            !matches_message($.data(element, "chronicle"), active_channel,
-                             expanded ? search : ""));
+        if (channel === 3)
+            return "god";
+        if (matches_channel("alerts", channel, text))
+            return "alert";
+        if (matches_channel("combat", channel, text))
+            return "combat";
+        if (matches_channel("story", channel, text) && channel !== 2)
+            return "discovery";
+        return "explore";
+    }
+
+    function equivalent_message(previous, next)
+    {
+        return !!previous && next.channel !== 2
+            && Number.isInteger(next.turn) && previous.turn === next.turn
+            && previous.channel === next.channel && previous.source === next.source
+            && previous.raw === next.raw;
+    }
+
+    function update_repeats()
+    {
+        var previous, head, count = 1;
+        $("#messages .game_message").each(function () {
+            var row = $(this);
+            var message = $.data(this, "chronicle");
+            var repeated = !expanded && equivalent_message(previous, message)
+                && !row.find("input, #text_cursor").length;
+            var filtered = !matches_message(message, active_channel, expanded ? search : "");
+            row.prop("hidden", repeated).toggleClass("chronicle-filtered", repeated || filtered);
+            row.find(".chronicle-repeat-badge").remove();
+            if (repeated)
+            {
+                count++;
+                var badge = head.find(".chronicle-repeat-badge");
+                if (!badge.length)
+                    badge = $("<span class='chronicle-repeat-badge'>").appendTo(head);
+                badge.text("\u00d7" + count).attr("aria-label", "Repeated " + count + " times");
+            }
+            else
+            {
+                head = row;
+                count = 1;
+            }
+            previous = message;
+        });
     }
 
     function update_filter(position)
     {
         $("#messages").prepend(archive);
-        $("#messages .game_message").each(function () { filter_message(this); });
+        update_repeats();
         remove_old_messages();
         restore_scroll(position);
     }
@@ -130,12 +172,11 @@ function ($, comm, client, textinput, util, options) {
             restore_scroll(Infinity);
     }
 
-    var prefix_glyph_classes = "turn_marker command_marker";
-    function set_last_prefix_glyph(text, classes)
+    function set_last_prefix_glyph(classes)
     {
         var last_msg_elem = $("#messages .game_message").last();
         var prefix_glyph = last_msg_elem.find(".prefix_glyph");
-        prefix_glyph.text(text);
+        prefix_glyph.text("");
         prefix_glyph.addClass(classes);
     }
 
@@ -143,9 +184,9 @@ function ($, comm, client, textinput, util, options) {
     {
         $("#more").hide();
         if (new_turn)
-            set_last_prefix_glyph("_", "turn_marker");
+            set_last_prefix_glyph("turn_marker");
         else
-            set_last_prefix_glyph("_", "command_marker");
+            set_last_prefix_glyph("command_marker");
     }
 
     // Keep the compact unfiltered view cheap while retaining the original
@@ -156,9 +197,15 @@ function ($, comm, client, textinput, util, options) {
             return;
         var all_messages = $("#messages .game_message");
         var keep = message_pane_height + 10;
-        if (all_messages.length > keep)
+        if (!all_messages.length)
+            return;
+        var heads = all_messages.filter(":not([hidden])");
+        if (heads.length > keep)
         {
-            all_messages.slice(0, -keep).each(function () {
+            var cutoff = heads[heads.length - keep];
+            all_messages.each(function () {
+                if (this === cutoff)
+                    return false;
                 archive.appendChild(this);
             });
         }
@@ -171,12 +218,13 @@ function ($, comm, client, textinput, util, options) {
         msg_elem.addClass("game_message").addClass(message_classes[data.channel] || "");
         var prefix_glyph = $("<span></span>");
         prefix_glyph.addClass("prefix_glyph");
-        prefix_glyph.html("&nbsp;");
+        prefix_glyph.attr("aria-hidden", "true");
         msg_elem.html(prefix_glyph);
         msg_elem.append(util.formatted_string_to_html(data.text));
-        var message = {channel: data.channel, text: msg_elem.text().trim()};
+        var message = {channel: data.channel, text: msg_elem.text().trim(),
+                       turn: data.turn, source: data.source, raw: data.text};
+        msg_elem.addClass("chronicle-ch-" + semantic_channel(message.channel, message.text));
         $.data(msg_elem[0], "chronicle", message);
-        filter_message(msg_elem[0]);
         if (matches_channel("alerts", message.channel, message.text))
         {
             msg_elem.addClass("message-warning");
@@ -199,8 +247,7 @@ function ($, comm, client, textinput, util, options) {
         for (var i = rows.length; i < count && archive.lastChild; ++i)
             archive.removeChild(archive.lastChild);
         // A rollback can expose rows that had already moved into history.
-        if (count && rows.length - count < message_pane_height + 10
-            && archive.lastChild)
+        if (count && archive.lastChild)
         {
             update_filter(Infinity);
         }
@@ -247,6 +294,7 @@ function ($, comm, client, textinput, util, options) {
         var cursor = $("#text_cursor");
         if (cursor.length > 0)
             cursor.appendTo($("#messages .game_message").last());
+        update_repeats();
         if (position === Infinity)
             remove_old_messages();
         update_badge();
@@ -280,11 +328,13 @@ function ($, comm, client, textinput, util, options) {
             }
             var cursor = $("<span id='text_cursor'>_</span>");
             $("#messages .game_message").last().append(cursor);
+            update_repeats();
             restore_scroll(Infinity);
         }
         else
         {
             $("#text_cursor").remove();
+            update_repeats();
         }
     }
 
@@ -378,6 +428,7 @@ function ($, comm, client, textinput, util, options) {
         set_prompt_mode: set_prompt_mode,
         remove_old_messages: remove_old_messages,
         matches_message: matches_message,
+        semantic_channel: semantic_channel,
         is_expanded: function () { return expanded; },
         get message_pane_height() { return message_pane_height; },
         set message_pane_height(height) { message_pane_height = height; }

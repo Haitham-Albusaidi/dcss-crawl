@@ -436,13 +436,24 @@ function ($, comm, client, enums, map_knowledge, messages, options, util, keybin
         $("#hero_status_effects").prop("hidden", !$list.children().length);
     }
 
+    function quiver_presentation(data)
+    {
+        var slot = equipment(data.inv[data.quiver_item], "Empty quiver", true);
+        slot.guiTile = !Number.isInteger(slot.slot) && data.quiver_action_tile > 0
+            ? data.quiver_action_tile : 0;
+        slot.key = data.quiver_available && /^[ -~]$/.test(data.quiver_key || "")
+            ? data.quiver_key : "";
+        return slot;
+    }
+    player.quiver_presentation = quiver_presentation;
+
     function update_armament()
     {
         var offhand = player.offhand_index >= 0 ? player.offhand_index : player.shield_index;
         var slots = {
             weapon: equipment(player.inv[player.weapon_index], player.unarmed_attack || "Unarmed"),
             offhand_weapon: equipment(player.inv[offhand], "Empty offhand"),
-            quiver: equipment(player.inv[player.quiver_item], "Empty quiver", true)
+            quiver: quiver_presentation(player)
         };
 
         // Non-item actions (e.g. spells and abilities) have no inventory slot.
@@ -462,10 +473,15 @@ function ($, comm, client, enums, map_knowledge, messages, options, util, keybin
                 $details.append($("<span>").addClass("er-badge").text(slot.ego));
             if (slot.quantity)
                 $details.append($("<span>").addClass("er-badge").text(slot.quantity));
-            if (Number.isInteger(slot.slot) && name !== "quiver")
-                $details.append(keybinds.badge(index_to_letter(slot.slot)));
+            var key = name === "quiver" ? slot.key
+                : slot.slot >= 0 && slot.slot < 52 ? index_to_letter(slot.slot) : "";
+            if (key)
+                $details.append(keybinds.badge(key));
 
-            $card.find("canvas").prop("hidden", !slot.tiles.length).data("tiles", slot.tiles);
+            var hasIcon = !!(slot.guiTile || slot.tiles.length);
+            $card.find("canvas").prop("hidden", !hasIcon).data("tiles", slot.tiles)
+                .data("guiTile", slot.guiTile || 0);
+            $card.find(".hero_equipment_placeholder").prop("hidden", hasIcon);
             $card.prop("disabled", !Number.isInteger(slot.slot) || client.is_watching())
                 .data("slot", slot.slot ?? null);
         }
@@ -599,7 +615,8 @@ function ($, comm, client, enums, map_knowledge, messages, options, util, keybin
                 offhand_index: -1, shield_index: -1,
                 weapon_colour: 0,
                 offhand_weapon_colour: 0,
-                quiver_item: -1, quiver_desc: "",
+                quiver_item: -1, quiver_desc: "", quiver_key: "",
+                quiver_action_tile: 0, quiver_available: false,
                 unarmed_attack: "",
                 pos: {x: 0, y: 0},
                 wizard: 0, explore: 0,

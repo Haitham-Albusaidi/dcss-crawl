@@ -44,9 +44,13 @@ function ($, comm, map_knowledge, view_data, monster_list, minimap,
         .on("hero_equipment_update", function () {
             $("#hero_armament canvas:not([hidden])").each(function () {
                 var tiles = $(this).data("tiles");
+                var guiTile = $(this).data("guiTile");
                 draw_hero_sprite(this, function () {
-                    for (var tile of tiles)
-                        hero_renderer.draw_main(tile, 0, 0);
+                    if (guiTile)
+                        hero_renderer.draw_gui(guiTile, 0, 0);
+                    else
+                        for (var tile of tiles)
+                            hero_renderer.draw_main(tile, 0, 0);
                 }, 0);
             });
         });
