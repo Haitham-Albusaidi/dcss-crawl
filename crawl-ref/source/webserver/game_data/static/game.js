@@ -141,6 +141,8 @@ function ($, exports, comm, client, key_conversion, dungeon_renderer, display,
         var rail_width = window_width < 768
             ? Math.min(288, Math.floor(window_width * 0.42))
             : Math.round(Math.max(288, Math.min(window_width * 0.21, 336)));
+        if (document.documentElement && document.documentElement.style)
+            document.documentElement.style.setProperty("--ui-sidebar-width", rail_width + "px");
         var rail = $("#right_column").css("width", rail_width);
         var stage = measure_stage(window_width, window_height);
         var deck = $("#bottom_deck");

@@ -2689,6 +2689,27 @@ body {
 #stats_hpline[data-health="injured"] .stats_caption { color: var(--ui-amber); }
 #stats_hpline[data-health="critical"] { --er-meter-color: var(--ui-hp-crit); }
 #stats_hpline[data-health="critical"] .stats_caption { color: var(--ui-danger); }
+#hero_health_state {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 0 5px;
+    border-radius: var(--ui-radius-sm);
+    font: 700 9.5px/1.35 var(--ui-font-sans);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+#hero_health_state[hidden] { display: none; }
+#stats_hpline[data-health="injured"] #hero_health_state {
+    color: var(--ui-amber);
+    background: rgba(212, 163, 89, 0.14);
+    border: 1px solid rgba(212, 163, 89, 0.35);
+}
+#stats_hpline[data-health="critical"] #hero_health_state {
+    color: #ffdce0;
+    background: rgba(191, 75, 89, 0.28);
+    border: 1px solid rgba(224, 108, 120, 0.55);
+}
 #stats_mpline { --er-meter-color: var(--ui-mp); }
 #stats_hp_bar_poison {
     position: absolute;
@@ -2723,10 +2744,6 @@ body {
     justify-content: space-between;
     align-items: baseline;
     gap: 4px;
-}
-/* Lead with Defences (AC / EV / SH), followed by Attributes (STR / INT / DEX) */
-.hero_stat:nth-child(n+4) {
-    order: -1;
 }
 .hero_stat,
 .hero_progress_grid > .er-card {
