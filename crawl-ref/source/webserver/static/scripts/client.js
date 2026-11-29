@@ -1633,6 +1633,7 @@ function (exports, $, key_conversion, chat, comm, createLauncher) {
 
     $(document).ready(function () {
         bind_document_events();
+        launcher.bind();
 
         $(window).resize(function (ev) {
             do_layout();
