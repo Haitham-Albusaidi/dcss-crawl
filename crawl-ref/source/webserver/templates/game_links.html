@@ -1,51 +1,25 @@
-Play now:
-{% try %}
-    {% set rcs = set() %}
-    {% for id in games %}
-        {% if disabled(save_info[id]) %}<span class="fg7">{% else %}<span>{% end %}
-        {% if games[id]["rcfile_path"] not in rcs %}
-            {% if "separator" in games[id] %}
-                {% raw games[id]["separator"] %}
-            {% else %}<br>{% end %}
-            {% if not save_info[id] %}<a href="#play-{{ id }}">{% end %}
-                {{ games[id]["name"] }}{% if not save_info[id] %}</a>{% end %}
-            {% if save_info[id] %}
-                <span>{% if not disabled(save_info[id]) %}<a href="#play-{{ id }}">{% end %}{{ save_info[id] }}{% if not disabled(save_info[id]) %}</a>{% end %}</span>
-            {% end %}
-            {% set rcs.add(games[id]["rcfile_path"]) %}
-            <a href="javascript:"
-               class="edit_rc_link"
-               data-game_id="{{ id }}">(edit rc)</a>
+{% set mode_details = {
+    "dcss-web-trunk": ("Explore the Dungeon and retrieve the Orb of Zot.", "title_white_noise_entering_the_dungeon.png"),
+    "seeded-web-trunk": ("Enter a seed to play a reproducible dungeon.", "title_e_m_fields.png"),
+    "descent-web-trunk": ("Venture deeper in Descent, where you cannot return to previous floors.", "title_denzi_dragon.png"),
+    "tut-web-trunk": ("Learn the basics with guided lessons.", "title_anon_octopus_wizard.png"),
+    "sprint-web-trunk": ("Take on a compact, handcrafted dungeon.", "title_firemage.png"),
+} %}
+{% for id, game in games.items() %}
+    {% set status = save_info.get(id) %}
+    {% set description, artwork = mode_details.get(id, ("", "stone_soup_icon-32x32.png")) %}
+    <article class="launcher-mode-card" data-game-id="{{ id }}">
+        <img src="{{ static_url(artwork) }}" alt="" class="launcher-mode-icon" width="48" height="48" loading="lazy">
+        <h3>{{ game["name"] }}</h3>
+        {% if description %}<p>{{ description }}</p>{% end %}
+        {% if status %}<span class="launcher-save-badge">{{ status }}</span>{% end %}
+        {% if disabled(status) %}
+            <span>Unavailable</span>
         {% else %}
-            {% if "separator" in games[id] %}
-              {% raw games[id]["separator"] %}
-            {% else %} | {% end %}
-            {% if not save_info[id] %}<a href="#play-{{ id }}">{% end %}
-                {{ games[id]["name"] }}{% if not save_info[id] %}</a>{% end %}
-            {% if save_info[id] %}
-                <span>{% if not disabled(save_info[id]) %}<a href="#play-{{ id }}">{% end %}{{ save_info[id] }}{% if not disabled(save_info[id]) %}</a>{% end %}</span>
-            {% end %}
+            <a id="play-{{ id }}" href="#play-{{ id }}" aria-label="Launch {{ game['name'] }}">Launch</a>
         {% end %}
-        </span>
-    {% end %}
-{% except %}
-{% comment this is a simpler fallback so that the file can be replaced while a server is running. %}
-    {% set rcs = set() %}
-    {% for id in games %}
-    {% if games[id]["rcfile_path"] not in rcs %}
-    {% if "separator" in games[id] %}
-    {% raw games[id]["separator"] %}
-    {% else %}<br>{% end %}
-    <a href="#play-{{ id }}">{{ games[id]["name"] }}</a>
-    {% set rcs.add(games[id]["rcfile_path"]) %}
-    <a href="javascript:"
-       class="edit_rc_link"
-       data-game_id="{{ id }}">(edit rc)</a>
-    {% else %}
-    {% if "separator" in games[id] %}
-    {% raw games[id]["separator"] %}
-    {% else %} | {% end %}
-    <a href="#play-{{ id }}">{{ games[id]["name"] }}</a>
-    {% end %}
-    {% end %}
+        {% if signed_in %}
+            <a href="#" class="edit_rc_link" data-game_id="{{ id }}" aria-label="Edit {{ game['name'] }} .rc">(edit rc)</a>
+        {% end %}
+    </article>
 {% end %}
